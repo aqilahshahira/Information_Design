@@ -1,7 +1,21 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
+import Papa from 'papaparse';
+import recipeLevelsUrl from './data/01_recipe_levels.csv?url';
 
-// Add live dashboard data to this object when it is available.
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+import { Bar } from 'react-chartjs-2';
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+
 const dashboardData = {
   team: 'TEAM MVM',
   title: 'AKKADIA',
@@ -60,6 +74,22 @@ function PanelHeading({ title, meta }: { title: string; meta?: string }) {
 function App() {
   const [selectedType, setSelectedType] = useState('전체')
   const [selectedWorldTab, setSelectedWorldTab] = useState(dashboardData.worldTabs[0])
+  const [recipeData, setRecipeData] = useState<Record<string, string>[]>([])
+
+  useEffect(() => {
+    Papa.parse<Record<string, string>>(recipeLevelsUrl, {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        console.log('Dữ liệu Framework 01 (Recipe) đã dịch xong:', results.data)
+        setRecipeData(results.data)
+      },
+      error: (err) => {
+        console.error('Lỗi khi đọc file CSV:', err)
+      },
+    })
+  }, [])
 
   return (
     <main className="app-shell">
@@ -259,7 +289,33 @@ function App() {
                   ))}
                 </div>
               </div>
-              <EmptyState />
+
+              <div style={{ padding: '16px 24px 24px', height: '260px' }}>
+                {recipeData.length > 0 ? (
+                  <Bar
+                    data={{
+                      labels: recipeData.map((row) => String(Object.values(row)[0])),
+                      datasets: [
+                        {
+                          label: 'Số lượng công thức',
+                          data: recipeData.map((row) => Number(Object.values(row)[1])),
+                          backgroundColor: '#10b981',
+                          borderRadius: 6,
+                        },
+                      ],
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                      },
+                    }}
+                  />
+                ) : (
+                  <EmptyState />
+                )}
+              </div>
             </section>
 
             <section className="panel worlds-panel">

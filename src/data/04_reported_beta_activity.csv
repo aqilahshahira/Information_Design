@@ -1,0 +1,3 @@
+﻿metric,reported_count,data_status,note
+Crafting completed events,220,Reported historical aggregate only,No raw event log and no level/facility breakdown supplied
+Inventory/equipment-related commands,415,Reported historical aggregate only,Includes quickslot and other inventory/equip actions; not necessarily 415 equipment equip events

@@ -1,0 +1,7 @@
+﻿event_type,reported_count,unit,source,status,interpretation_caution
+party_changed,4821,log events,"AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf pp1,4",reported_summary_only,"Total event count, NOT a peak rate, concurrent users, or time-specific interaction peak"
+mining_hit_resolved,3776,log events,"AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf pp1,4",reported_summary_only,No timestamps
+attack_resolved,4352,log events,"AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf pp1,4",reported_summary_only,No timestamps
+character_died,141,log events,"AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf pp1,4",reported_summary_only,No timestamps
+npc_dialogue_started,31,log events,"AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf pp1,4",reported_summary_only,No timestamps
+craft_round_resolved,220,log events,"AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf pp1,3",reported_summary_only,No timestamps
