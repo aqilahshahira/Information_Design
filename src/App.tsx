@@ -150,6 +150,13 @@ function App() {
     ? facilityData.slice(0, 8).map((r) => Object.values(r).slice(1).map((v) => parseNum(v, 0)).reduce((a, b) => a + b, 0))
     : [420, 402, 365, 290, 2132]
 
+  const getHighlightStyle = (fw: string) => {
+    if (selectedType === '전체' || selectedType === '베타 요약') return {}
+    return selectedType === fw
+      ? { outline: '2px solid #10b981', boxShadow: '0 8px 24px rgba(16, 185, 129, 0.15)' }
+      : { opacity: 0.45, transition: 'opacity 0.2s ease' }
+  }
+
   return (
     <main className="app-shell">
       <aside className="sidebar">
@@ -235,7 +242,7 @@ function App() {
             <span className="data-status"><span style={{ background: '#10b981' }} />CSV 데이터 연결됨</span>
           </section>
 
-          <section className="top-players panel">
+          <section className="top-players panel" style={getHighlightStyle('Framework 03')}>
             <div className="top-player-heading">
               <span className="top-player-icon">↗</span>
               <h2>Framework 03 — 핵심 시스템 & 활동 KPI 카드</h2>
@@ -247,16 +254,16 @@ function App() {
                   <span className={`rank-icon rank-${index}`}>{kpi.icon}</span>
                   <span className="top-player-copy">
                     <span>{kpi.title}</span>
-                    <strong style={{ fontSize: '1.25rem', color: '#e5eaf1' }}>{kpi.value}</strong>
+                    <strong style={{ fontSize: '1.35rem', color: '#0f172a', fontWeight: 700 }}>{kpi.value}</strong>
                   </span>
-                  <span className="rank-placeholder" style={{ fontSize: '0.75rem' }}>{kpi.note}</span>
+                  <span className="rank-placeholder" style={{ fontSize: '0.78rem', color: '#475569' }}>{kpi.note}</span>
                 </article>
               ))}
             </div>
           </section>
 
           <div className="dashboard-grid primary-grid">
-            <section className="panel behavior-panel">
+            <section className="panel behavior-panel" style={getHighlightStyle('Framework 02')}>
               <div className="panel-toolbar">
                 <PanelHeading title="Framework 02: 전투 효율 & 몬스터 사망 원인 (Bubble Plot)" meta="타격 4,352회 · 사망 141회 (상위 2종 = 70.2%)" />
               </div>
@@ -266,8 +273,14 @@ function App() {
                     datasets: bubblePoints.map((pt, idx) => ({
                       label: `${pt.label} (${pt.share}%)`,
                       data: [{ x: pt.x, y: pt.y, r: pt.r }],
-                      backgroundColor: ['rgba(232, 164, 83, 0.75)', 'rgba(87, 153, 237, 0.75)', 'rgba(156, 131, 244, 0.75)', 'rgba(16, 185, 129, 0.75)'][idx % 4],
-                      borderColor: ['#e8a453', '#5799ed', '#9c83f4', '#10b981'][idx % 4],
+                      // Phối màu Bong bóng: Xanh ngọc & Tím công nghệ chủ đạo
+                      backgroundColor: [
+                        'rgba(16, 185, 129, 0.75)', 
+                        'rgba(139, 92, 246, 0.75)', 
+                        'rgba(59, 130, 246, 0.75)', 
+                        'rgba(245, 158, 11, 0.75)'
+                      ][idx % 4],
+                      borderColor: ['#059669', '#7c3aed', '#2563eb', '#d97706'][idx % 4],
                       borderWidth: 2,
                     })),
                   }}
@@ -279,13 +292,13 @@ function App() {
                         min: 0,
                         max: bubblePoints.length + 1,
                         ticks: {
-                          color: '#8d9aac',
-                          callback: (val) => bubblePoints.find((p) => p.x === Number(val))?.label || '',
+                          color: '#334155',
+                          callback: (val: string | number) => bubblePoints.find((p) => p.x === Number(val))?.label || '',
                         },
                       },
-                      y: { beginAtZero: true, ticks: { color: '#8d9aac' } },
+                      y: { beginAtZero: true, max: 90, ticks: { color: '#334155' } },
                     },
-                    plugins: { legend: { labels: { color: '#e5eaf1' } } },
+                    plugins: { legend: { labels: { color: '#1e293b', font: { weight: 'bold' } } } },
                   }}
                 />
               </div>
@@ -311,7 +324,7 @@ function App() {
               </div>
               <div className="favorite-world">
                 <span>측정 상태 안내</span>
-                <strong style={{ fontSize: '0.8rem', color: '#e8a453' }}>시간 정렬(Time-aligned) 로그 없음</strong>
+                <strong style={{ fontSize: '0.8rem', color: '#10b981' }}>시간 정렬(Time-aligned) 로그 없음</strong>
               </div>
               <div className="world-distribution">
                 <div className="distribution-heading"><strong>아이템 희귀도 분포 (Reported)</strong><span>100%</span></div>
@@ -326,7 +339,7 @@ function App() {
           </div>
 
           <div className="dashboard-grid lower-grid">
-            <section className="panel flow-panel">
+            <section className="panel flow-panel" style={getHighlightStyle('Framework 03')}>
               <div className="panel-toolbar">
                 <PanelHeading title="Framework 03: 활동 이벤트 누적 분포 (Horizontal Bar)" meta="02_reported_activity_kpis.csv" />
               </div>
@@ -334,13 +347,19 @@ function App() {
                 <Bar
                   data={{
                     labels: activityLabels,
-                    datasets: [{ label: '누적 이벤트 수', data: activityCounts, backgroundColor: '#5799ed', borderRadius: 6 }],
+                    datasets: [{ 
+                      label: '누적 이벤트 수', 
+                      data: activityCounts, 
+                     
+                      backgroundColor: '#8b5cf6', 
+                      borderRadius: 6 
+                    }],
                   }}
                   options={{
                     indexAxis: 'y',
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: { x: { ticks: { color: '#8d9aac' } }, y: { ticks: { color: '#e5eaf1' } } },
+                    scales: { x: { ticks: { color: '#475569' } }, y: { ticks: { color: '#1e293b', font: { weight: 'bold' } } } },
                     plugins: { legend: { display: false } },
                   }}
                 />
@@ -348,15 +367,15 @@ function App() {
               <div className="panel-footnote">리포트에 기록된 전체 누적 이벤트 합계입니다 (시계열 피크가 아님).</div>
             </section>
 
-            <section className="panel daily-panel">
+            <section className="panel daily-panel" style={getHighlightStyle('Framework 03')}>
               <div className="panel-toolbar">
                 <PanelHeading title="Framework 03: 시계열 추이 (Dual-Axis Line Placeholder)" meta="비활성화됨 (Disabled)" />
               </div>
-              <div style={{ padding: '28px 24px', margin: '12px 24px 20px', border: '1px dashed rgba(145, 162, 184, 0.3)', borderRadius: '12px', background: 'rgba(16, 25, 39, 0.5)', textAlign: 'center' }}>
-                <strong style={{ display: 'block', fontSize: '1rem', color: '#e8a453', marginBottom: '8px' }}>
+              <div style={{ padding: '28px 24px', margin: '12px 24px 20px', border: '1.5px dashed #cbd5e1', borderRadius: '12px', background: '#f8fafc', textAlign: 'center' }}>
+                <strong style={{ display: 'block', fontSize: '1rem', color: '#10b981', marginBottom: '10px' }}>
                   Requires timestamped CPU, heap and party_changed events
                 </strong>
-                <p style={{ color: '#8d9aac', fontSize: '0.88rem', lineHeight: 1.6, margin: 0 }}>
+                <p style={{ color: '#334155', fontSize: '0.88rem', lineHeight: 1.65, margin: 0 }}>
                   현재 패키지는 베타 리포트의 누적 합계 및 평균값(Server CPU Avg 0.24%, Client JS Heap 173.6 MB, party_changed 4,821회)만 포함하고 있습니다. 타임스탬프가 포함된 원본 시계열 로그가 제공되면 이중 축 선형 차트가 활성화됩니다.
                 </p>
               </div>
@@ -365,7 +384,7 @@ function App() {
           </div>
 
           <div className="dashboard-grid bottom-grid">
-            <section className="panel blocks-panel">
+            <section className="panel blocks-panel" style={getHighlightStyle('Framework 01')}>
               <div className="panel-toolbar">
                 <PanelHeading title="Framework 01: 제작 레시피 레벨별 분포 (3,609개)" meta="Lv.5 = 59.07% · Lv.2–4 = 29.29%" />
               </div>
@@ -373,19 +392,33 @@ function App() {
                 <Bar
                   data={{
                     labels: fw01Labels,
-                    datasets: [{ label: '레시피 수', data: fw01Values, backgroundColor: ['#5799ed', '#9c83f4', '#9c83f4', '#9c83f4', '#10b981'], borderRadius: 6 }],
+                    datasets: [{
+                      label: '레시피 수',
+                      data: fw01Values,
+                      backgroundColor: [
+                        'rgba(16, 185, 129, 0.85)',
+                        'rgba(16, 185, 129, 0.65)',
+                        'rgba(16, 185, 129, 0.45)',
+                        'rgba(16, 185, 129, 0.25)',
+                        '#10b981',
+                      ],
+                      borderRadius: 6,
+                    }],
                   }}
                   options={{
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: { x: { ticks: { color: '#e5eaf1' } }, y: { ticks: { color: '#8d9aac' } } },
+                    scales: { 
+                      x: { ticks: { color: '#1e293b', font: { weight: 'bold' } } }, 
+                      y: { ticks: { color: '#475569' } } 
+                    },
                     plugins: { legend: { display: false } },
                   }}
                 />
               </div>
             </section>
 
-            <section className="panel worlds-panel">
+            <section className="panel worlds-panel" style={getHighlightStyle(selectedWorldTab === '아이템 희귀도' ? 'Framework 02' : 'Framework 01')}>
               <div className="panel-toolbar">
                 <PanelHeading title={selectedWorldTab === '아이템 희귀도' ? 'Framework 02: 아이템 희귀도 비율 (%)' : 'Framework 01: 제작 시설 및 레벨 분포'} />
                 <div className="tab-list" role="tablist">
@@ -401,20 +434,31 @@ function App() {
                   <Doughnut
                     data={{
                       labels: rarityLabels,
-                      datasets: [{ data: rarityValues, backgroundColor: ['#5799ed', '#10b981', '#9c83f4', '#e8a453', '#ef4444'], borderWidth: 0 }],
+                      datasets: [{ 
+                        data: rarityValues, 
+                        // Biểu đồ tròn phối màu Xanh ngọc & Tím công nghệ làm chủ đạo
+                        backgroundColor: ['#10b981', '#8b5cf6', '#3b82f6', '#f59e0b', '#64748b'], 
+                        borderWidth: 0 
+                      }],
                     }}
-                    options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#e5eaf1' } } } }}
+                    options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#1e293b', font: { weight: 'bold' } } } } }}
                   />
                 ) : (
                   <Bar
                     data={{
                       labels: facilityLabels,
-                      datasets: [{ label: '레시피/시설 수', data: facilityValues, backgroundColor: '#9c83f4', borderRadius: 6 }],
+                      datasets: [{ 
+                        label: '레시피/시설 수', 
+                        data: facilityValues, 
+                        // Biểu đồ cột cơ sở dùng màu Tím công nghệ
+                        backgroundColor: '#8b5cf6', 
+                        borderRadius: 6 
+                      }],
                     }}
                     options={{
                       responsive: true,
                       maintainAspectRatio: false,
-                      scales: { x: { ticks: { color: '#e5eaf1' } }, y: { ticks: { color: '#8d9aac' } } },
+                      scales: { x: { ticks: { color: '#1e293b' } }, y: { ticks: { color: '#475569' } } },
                       plugins: { legend: { display: false } },
                     }}
                   />
