@@ -279,7 +279,7 @@ function App() {
           </section>
 
           {/* =====================================================================
-              PHẦN 1: FRAMEWORK 01
+               FRAMEWORK 01
              ===================================================================== */}
           <div style={getSectionStyle('Framework 01')}>
             <section className="top-players panel" style={{ marginBottom: '16px' }}>
@@ -305,7 +305,6 @@ function App() {
             </section>
 
             <div className="dashboard-grid bottom-grid">
-              {/* Biểu đồ 1A: Recipe Levels (Màu sắc chuẩn commit cuối) */}
               <section className="panel blocks-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
@@ -348,7 +347,7 @@ function App() {
                 </div>
               </section>
 
-              {/* Biểu đồ 1B: Stacked Bar của Aqilah (Recipes by station and facility level) */}
+              {/* 1B (Recipes by station and facility level) */}
               <section className="panel worlds-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
@@ -400,7 +399,7 @@ function App() {
           </div>
 
           {/* =====================================================================
-              PHẦN 2: FRAMEWORK 02
+              FRAMEWORK 02
              ===================================================================== */}
           <div style={getSectionStyle('Framework 02')}>
             <section className="top-players panel" style={{ marginBottom: '16px' }}>
@@ -484,7 +483,7 @@ function App() {
                 </div>
               </section>
 
-              {/* Biểu đồ 2B: Doughnut Chart */}
+              {/* 2B: Doughnut Chart */}
               <section className="panel worlds-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
@@ -554,7 +553,7 @@ function App() {
           </div>
 
           {/* =====================================================================
-              PHẦN 3: FRAMEWORK 03
+              FRAMEWORK 03
              ===================================================================== */}
           <div style={getSectionStyle('Framework 03')}>
             <section className="top-players panel" style={{ marginBottom: '16px' }}>
@@ -580,7 +579,7 @@ function App() {
             </section>
 
             <div className="dashboard-grid lower-grid">
-              {/* Biểu đồ 3A: Horizontal Bar */}
+              {/* 3A: Horizontal Bar */}
               <section className="panel flow-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
