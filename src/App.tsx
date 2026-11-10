@@ -273,6 +273,7 @@ function App() {
                     datasets: bubblePoints.map((pt, idx) => ({
                       label: `${pt.label} (${pt.share}%)`,
                       data: [{ x: pt.x, y: pt.y, r: pt.r }],
+                      // Phối màu Bong bóng: Xanh ngọc & Tím công nghệ chủ đạo
                       backgroundColor: [
                         'rgba(16, 185, 129, 0.75)', 
                         'rgba(139, 92, 246, 0.75)', 
@@ -435,6 +436,7 @@ function App() {
                       labels: rarityLabels,
                       datasets: [{ 
                         data: rarityValues, 
+                        // Biểu đồ tròn phối màu Xanh ngọc & Tím công nghệ làm chủ đạo
                         backgroundColor: ['#10b981', '#8b5cf6', '#3b82f6', '#f59e0b', '#64748b'], 
                         borderWidth: 0 
                       }],
@@ -448,6 +450,7 @@ function App() {
                       datasets: [{ 
                         label: '레시피/시설 수', 
                         data: facilityValues, 
+                        // Biểu đồ cột cơ sở dùng màu Tím công nghệ
                         backgroundColor: '#8b5cf6', 
                         borderRadius: 6 
                       }],
