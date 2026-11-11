@@ -104,7 +104,7 @@ function App() {
     loadCsv(activityKpisUrl, setActivityData)
   }, [])
 
-  // ================= FRAMEWORK 01 DATA =================
+  // Framework 01: Recipe levels distribution
   const fw01Labels =
     recipeData.length > 0
       ? recipeData.map((r) => String(Object.values(r)[0] || ''))
@@ -114,17 +114,24 @@ function App() {
       ? recipeData.map((r) => parseNum(Object.values(r)[1]))
       : [420, 402, 365, 290, 2132]
 
-  // Aqilah Stacked Bar Data (01_recipes_by_station_level.html)
-  const stationLabels = ['Crafting table', 'Anvil', 'Enhancement table', 'Synthesis table', 'Furnace', 'Brewing stand']
+  // Framework 01: Exact data and colors from 01_recipes_by_station_level.html
+  const stationLabels = [
+    'Crafting table',
+    'Anvil',
+    'Enhancement table',
+    'Synthesis table',
+    'Furnace',
+    'Brewing stand',
+  ]
   const stationStackedSeries = [
-    { label: 'Level 1', data: [452, 28, 338, 14, 92, 27], color: '#3b82f6' },
-    { label: 'Level 2', data: [12, 21, 0, 11, 5, 2], color: '#f59e0b' },
-    { label: 'Level 3', data: [16, 36, 0, 16, 2, 1], color: '#10b981' },
-    { label: 'Level 4', data: [10, 20, 0, 11, 0, 0], color: '#ef4444' },
-    { label: 'Level 5', data: [120, 233, 0, 117, 0, 0], color: '#8b5cf6' },
+    { label: 'Level 1', data: [452, 28, 338, 14, 92, 27], color: '#3168a6' },
+    { label: 'Level 2', data: [12, 21, 0, 11, 5, 2], color: '#e08232' },
+    { label: 'Level 3', data: [16, 36, 0, 16, 2, 1], color: '#3f9b67' },
+    { label: 'Level 4', data: [10, 20, 0, 11, 0, 0], color: '#c85260' },
+    { label: 'Level 5', data: [120, 233, 0, 117, 0, 0], color: '#8b6ab8' },
   ]
 
-  // ================= FRAMEWORK 02 DATA =================
+  // Framework 02: Monster mortality bubble chart data
   const defaultMonsters = [
     { name: 'cragling_weak', deaths: 68, share: 48.2 },
     { name: 'rift_stalker_weak', deaths: 31, share: 22.0 },
@@ -140,6 +147,7 @@ function App() {
     return { label: name, x: idx + 1, y: deaths, r: Math.max(8, Math.round(share * 0.65)), share }
   })
 
+  // Framework 02: Item rarity doughnut chart data
   const rarityLabels =
     rarityData.length > 0
       ? rarityData.map((r) => String(Object.values(r)[0]))
@@ -149,7 +157,7 @@ function App() {
       ? rarityData.map((r) => parseNum(Object.values(r)[1]))
       : [53.3, 17.3, 11.5, 10.8, 7.1]
 
-  // ================= FRAMEWORK 03 DATA =================
+  // Framework 03: Cumulative activity KPIs
   const defaultActivities = [
     { label: 'party_changed', count: 4821 },
     { label: 'combat_attack_hits', count: 4352 },
@@ -241,7 +249,7 @@ function App() {
         <div className="sidebar-bottom">
           <span className="connection-indicator" style={{ background: '#10b981' }} />
           <span>데이터 연동 완료</span>
-          <span className="version-tag">v1.3</span>
+          <span className="version-tag">v1.5</span>
         </div>
       </aside>
 
@@ -274,13 +282,11 @@ function App() {
             </div>
             <span className="data-status">
               <span style={{ background: '#10b981' }} />
-              컬러 팔레트 & 계획서 레이아웃 적용됨
+              데이터 연동 및 레이아웃 적용됨
             </span>
           </section>
 
-          {/* =====================================================================
-               FRAMEWORK 01
-             ===================================================================== */}
+          {/* SECTION 1: FRAMEWORK 01 */}
           <div style={getSectionStyle('Framework 01')}>
             <section className="top-players panel" style={{ marginBottom: '16px' }}>
               <div className="top-player-heading">
@@ -305,14 +311,15 @@ function App() {
             </section>
 
             <div className="dashboard-grid bottom-grid">
+              {/* Chart 1A: Recipe Levels Distribution */}
               <section className="panel blocks-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
-                    title="1A. 제작 레시피 레벨별 분포 (01_recipe_levels.csv)"
-                    meta="Lv.5 = 59.07% 집중"
+                    title="Framework 01: 제작 레시피 레벨별 분포 (3,609개)"
+                    meta="Lv.5 = 59.07% · Lv.2–4 = 29.29%"
                   />
                 </div>
-                <div style={{ padding: '16px 24px 16px', height: '290px' }}>
+                <div style={{ padding: '16px 24px 24px', height: '310px' }}>
                   <Bar
                     data={{
                       labels: fw01Labels,
@@ -335,27 +342,49 @@ function App() {
                       responsive: true,
                       maintainAspectRatio: false,
                       scales: {
-                        x: { ticks: { color: '#1e293b', font: { weight: 'bold' } } },
+                        x: {
+                          ticks: {
+                            color: '#1e293b',
+                            font: { weight: 'bold' },
+                            maxRotation: 0,
+                            minRotation: 0,
+                          },
+                        },
                         y: { beginAtZero: true, ticks: { color: '#475569' } },
                       },
                       plugins: { legend: { display: false } },
                     }}
                   />
                 </div>
-                <div className="panel-footnote">
-                  레벨 5(2,132개) 구간에 제작 레시피가 집중된 병목 구조입니다.
-                </div>
               </section>
 
-              {/* 1B (Recipes by station and facility level) */}
-              <section className="panel worlds-panel">
-                <div className="panel-toolbar">
-                  <PanelHeading
-                    title="1B. 스테이션 및 시설 레벨별 레시피 (Stacked)"
-                    meta="범례 클릭 시 레벨 숨김/표시"
-                  />
+              {/* Chart 1B: Exact replica of 01_recipes_by_station_level.html */}
+              <section
+                className="panel worlds-panel"
+                style={{
+                  background: '#ffffff',
+                  borderRadius: '14px',
+                  border: '1px solid #e2e8f0',
+                  padding: '20px 24px 18px',
+                }}
+              >
+                <div style={{ marginBottom: '8px' }}>
+                  <h2
+                    style={{
+                      margin: '0 0 4px 0',
+                      fontSize: '1.15rem',
+                      fontWeight: 700,
+                      color: '#1e293b',
+                      letterSpacing: '-0.01em',
+                    }}
+                  >
+                    Recipes by station and facility level
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b' }}>
+                    Click a level in the legend to hide it.
+                  </p>
                 </div>
-                <div style={{ padding: '12px 24px 16px', height: '290px' }}>
+                <div style={{ height: '285px' }}>
                   <Bar
                     data={{
                       labels: stationLabels,
@@ -363,7 +392,9 @@ function App() {
                         label: s.label,
                         data: s.data,
                         backgroundColor: s.color,
-                        borderRadius: 3,
+                        borderRadius: 0,
+                        barPercentage: 0.72,
+                        categoryPercentage: 0.82,
                       })),
                     }}
                     options={{
@@ -372,35 +403,50 @@ function App() {
                       scales: {
                         x: {
                           stacked: true,
-                          ticks: { color: '#1e293b', font: { weight: 'bold', size: 11 } },
+                          grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                          ticks: {
+                            color: '#475569',
+                            font: { size: 11, weight: 'normal' },
+                            maxRotation: 0,
+                            minRotation: 0,
+                            autoSkip: false,
+                          },
                         },
                         y: {
                           stacked: true,
                           beginAtZero: true,
                           max: 700,
-                          ticks: { color: '#475569' },
+                          grid: { color: 'rgba(0, 0, 0, 0.06)' },
+                          ticks: {
+                            stepSize: 100,
+                            color: '#64748b',
+                            font: { size: 11 },
+                          },
                         },
                       },
                       plugins: {
                         legend: {
                           display: true,
                           position: 'top',
-                          labels: { color: '#1e293b', usePointStyle: true, boxWidth: 10 },
+                          align: 'center',
+                          labels: {
+                            color: '#475569',
+                            usePointStyle: false,
+                            boxWidth: 34,
+                            boxHeight: 11,
+                            padding: 14,
+                            font: { size: 11 },
+                          },
                         },
                       },
                     }}
                   />
                 </div>
-                <div className="panel-footnote">
-                  상단 범례(Level 1 ~ 5)를 클릭하여 특정 레벨의 비중을 대조할 수 있습니다.
-                </div>
               </section>
             </div>
           </div>
 
-          {/* =====================================================================
-              FRAMEWORK 02
-             ===================================================================== */}
+          {/* SECTION 2: FRAMEWORK 02 */}
           <div style={getSectionStyle('Framework 02')}>
             <section className="top-players panel" style={{ marginBottom: '16px' }}>
               <div className="top-player-heading">
@@ -425,12 +471,12 @@ function App() {
             </section>
 
             <div className="dashboard-grid bottom-grid">
-              {/* Biểu đồ 2A: Bubble Plot */}
+              {/* Chart 2A: Monster Death Bubble Plot */}
               <section className="panel behavior-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
-                    title="2A. 몬스터별 캐릭터 사망 분포 (Bubble Plot)"
-                    meta="상위 2종 몬스터 = 전체 사망의 70.2%"
+                    title="Framework 02: 전투 효율 & 몬스터 사망 원인 (Bubble Plot)"
+                    meta="타격 4,352회 · 사망 141회 (상위 2종 = 70.2%)"
                   />
                 </div>
                 <div style={{ padding: '16px 24px 12px', height: '300px' }}>
@@ -459,6 +505,8 @@ function App() {
                           ticks: {
                             color: '#334155',
                             font: { weight: 'bold' },
+                            maxRotation: 0,
+                            minRotation: 0,
                             callback: (val: string | number) =>
                               bubblePoints.find((p) => p.x === Number(val))?.label || '',
                           },
@@ -466,7 +514,7 @@ function App() {
                         y: {
                           beginAtZero: true,
                           max: 90,
-                          ticks: { color: '#475569' },
+                          ticks: { color: '#334155' },
                         },
                       },
                       plugins: {
@@ -478,16 +526,17 @@ function App() {
                     }}
                   />
                 </div>
-                <div className="panel-footnote">
-                  cragling_weak(68회) 및 rift_stalker_weak(31회)에 캐릭터 사망이 집중됩니다.
+                <div className="axis-caption">
+                  <span>cragling_weak: 68회 (48.2%) · rift_stalker_weak: 31회 (22.0%)</span>
+                  <span>버블 크기 = 전체 사망 중 차지하는 비율(%)</span>
                 </div>
               </section>
 
-              {/* 2B: Doughnut Chart */}
+              {/* Chart 2B: Item Rarity Doughnut Chart */}
               <section className="panel worlds-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
-                    title="2B. 아이템 희귀도 분포 (03_item_rarity_reported.csv)"
+                    title="Framework 02: 아이템 희귀도 비율 (%)"
                     meta="Normal 53.3% · Rare 17.3%"
                   />
                 </div>
@@ -552,14 +601,12 @@ function App() {
             </div>
           </div>
 
-          {/* =====================================================================
-              FRAMEWORK 03
-             ===================================================================== */}
+          {/* SECTION 3: FRAMEWORK 03 */}
           <div style={getSectionStyle('Framework 03')}>
             <section className="top-players panel" style={{ marginBottom: '16px' }}>
               <div className="top-player-heading">
-                <span className="top-player-icon" style={{ color: '#10b981' }}>03</span>
-                <h2>Framework 03 — 활동 밀도 및 시스템 부하 (KPI 카드 & 누적 분포)</h2>
+                <span className="top-player-icon" style={{ color: '#10b981' }}>↗</span>
+                <h2>Framework 03 — 핵심 시스템 & 활동 KPI 카드</h2>
                 <span className="heading-rule" />
               </div>
               <div className="top-player-grid">
@@ -568,9 +615,9 @@ function App() {
                     <span className={`rank-icon rank-${index}`}>{kpi.icon}</span>
                     <span className="top-player-copy">
                       <span>{kpi.title}</span>
-                      <strong style={{ fontSize: '1.3rem', color: '#0f172a', fontWeight: 700 }}>{kpi.value}</strong>
+                      <strong style={{ fontSize: '1.35rem', color: '#0f172a', fontWeight: 700 }}>{kpi.value}</strong>
                     </span>
-                    <span className="rank-placeholder" style={{ fontSize: '0.76rem', color: '#475569' }}>
+                    <span className="rank-placeholder" style={{ fontSize: '0.78rem', color: '#475569' }}>
                       {kpi.note}
                     </span>
                   </article>
@@ -579,11 +626,11 @@ function App() {
             </section>
 
             <div className="dashboard-grid lower-grid">
-              {/* 3A: Horizontal Bar */}
+              {/* Chart 3A: Horizontal Bar Chart */}
               <section className="panel flow-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
-                    title="3A. 활동 이벤트 누적 분포 (Horizontal Bar)"
+                    title="Framework 03: 활동 이벤트 누적 분포 (Horizontal Bar)"
                     meta="02_reported_activity_kpis.csv"
                   />
                 </div>
@@ -617,45 +664,31 @@ function App() {
                 </div>
               </section>
 
-              {/* Biểu đồ 3B: Dual-Axis Line Placeholder */}
+              {/* Chart 3B: Dual-Axis Line Placeholder */}
               <section className="panel daily-panel">
                 <div className="panel-toolbar">
                   <PanelHeading
-                    title="3B. 시계열 추이 (Dual-Axis Line Placeholder)"
+                    title="Framework 03: 시계열 추이 (Dual-Axis Line Placeholder)"
                     meta="비활성화됨 (Disabled)"
                   />
                 </div>
                 <div
                   style={{
-                    padding: '32px 24px',
-                    margin: '16px 24px 20px',
+                    padding: '28px 24px',
+                    margin: '12px 24px 20px',
                     border: '1.5px dashed #cbd5e1',
                     borderRadius: '12px',
-                    background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
+                    background: '#f8fafc',
                     textAlign: 'center',
                   }}
                 >
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      padding: '4px 12px',
-                      borderRadius: '999px',
-                      background: 'rgba(16, 185, 129, 0.1)',
-                      color: '#10b981',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      marginBottom: '12px',
-                    }}
-                  >
-                    TIME-SERIES SCHEMA REQUESTED
-                  </span>
-                  <strong style={{ display: 'block', fontSize: '1.02rem', color: '#0f172a', marginBottom: '10px' }}>
+                  <strong style={{ display: 'block', fontSize: '1rem', color: '#10b981', marginBottom: '10px' }}>
                     Requires timestamped CPU, heap and party_changed events
                   </strong>
-                  <p style={{ color: '#475569', fontSize: '0.86rem', lineHeight: 1.65, margin: 0 }}>
-                    현재 데이터 패키지는 베타 리포트의 누적 합계 및 평균값(Server CPU Avg 0.24%, Client JS Heap 173.6 MB,
-                    party_changed 4,821회)만 포함하고 있습니다. 타임스탬프가 정렬된 원본 시계열 로그가 연결되면
-                    이 영역에 이중 축 선형 차트(Dual-Axis Line Chart)가 표시됩니다.
+                  <p style={{ color: '#334155', fontSize: '0.88rem', lineHeight: 1.65, margin: 0 }}>
+                    현재 패키지는 베타 리포트의 누적 합계 및 평균값(Server CPU Avg 0.24%, Client JS Heap 173.6 MB,
+                    party_changed 4,821회)만 포함하고 있습니다. 타임스탬프가 포함된 원본 시계열 로그가 제공되면
+                    이중 축 선형 차트가 활성화됩니다.
                   </p>
                 </div>
                 <div className="daily-footer">
@@ -669,7 +702,7 @@ function App() {
             <span>
               <span className="footer-mark">A</span> AKKADIA 플레이어 인사이트 · TEAM MVM
             </span>
-            <span>Framework 01 → Framework 02 → Framework 03 순차 설계 완료</span>
+            <span>Framework 01 · 02 · 03 데이터 검증 및 시각화 완료</span>
           </footer>
         </div>
       </div>
