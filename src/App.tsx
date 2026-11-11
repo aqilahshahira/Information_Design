@@ -27,34 +27,35 @@ const dashboardData = {
   team: 'TEAM MVM',
   title: 'AKKADIA',
   subtitle: '플레이어 인사이트',
-  frameworks: ['전체', 'Framework 01', 'Framework 02', 'Framework 03'],
+  playerTypes: ['전체', 'Framework 01', 'Framework 02', 'Framework 03', '베타 요약'],
   summaryMetrics: [
     { label: '총 설계 레시피', value: '3,609개', icon: '◉' },
     { label: '전투 타격 수', value: '4,352회', icon: '⚔' },
     { label: '캐릭터 사망', value: '141회', icon: '▧' },
     { label: '파티 변경 이벤트', value: '4,821회', icon: '◇' },
   ],
-  fw01Kpis: [
-    { title: 'Total Recipes Catalog', value: '3,609개', note: '전체 제작 레시피 합계', icon: '◈' },
-    { title: 'Level 5 Concentration', value: '59.07%', note: '2,132개 (최상위 레벨 병목)', icon: '↗' },
-    { title: 'Level 2–4 Mid-Tier Share', value: '29.29%', note: '1,057개 (중간 성장 구간)', icon: '◷' },
-  ],
-  fw02Kpis: [
-    { title: 'Combat Attack Hits', value: '4,352회', note: '누적 전투 타격 이벤트', icon: '⚔' },
-    { title: 'Character Deaths', value: '141회', note: '검증된 총 캐릭터 사망 수', icon: '▧' },
-    { title: 'Top 2 Monster Mortality', value: '70.2%', note: 'cragling (48.2%) + rift_stalker (22.0%)', icon: '◈' },
-  ],
-  fw03Kpis: [
+  topKpis: [
     { title: 'Server CPU Average', value: '0.24%', note: 'Max < 1.2% (상한 경계값)', icon: '◈' },
-    { title: 'Client JS Heap Average', value: '173.6 MB', note: 'Server Mem: 4.3% · 0 Leak (출처 구분)', icon: '◷' },
-    { title: 'Party Change Events', value: '4,821회', note: '누적 로그 이벤트 (비시계열)', icon: '↗' },
+    { title: 'Client JS Heap Average', value: '173.6 MB', note: 'Server Mem: 4.3% · 0 Leak (보고됨)', icon: '◷' },
+    { title: 'Party Change Events', value: '4,821', note: '누적 로그 이벤트 (비시계열)', icon: '↗' },
+  ],
+  detailMetrics: [
+    { label: '전투 타격 합계', value: '4,352' },
+    { label: '총 캐릭터 사망', value: '141' },
+    { label: '사망 1위 몬스터', value: 'cragling (48.2%)' },
+    { label: '사망 2위 몬스터', value: 'rift_stalker (22%)' },
+    { label: 'Top 2 사망 비중', value: '70.2%' },
+    { label: '레벨 5 레시피 비중', value: '59.07%' },
+    { label: '레벨 2–4 레시피 비중', value: '29.29%' },
+    { label: '서버 메모리 사용률', value: '4.3%' },
+    { label: '메모리 누수 라벨', value: '0 Leak' },
   ],
   rarityList: [
-    { name: 'Normal', pct: '53.3%', color: '#10b981' },
-    { name: 'Rare', pct: '17.3%', color: '#8b5cf6' },
-    { name: 'Uncommon', pct: '11.5%', color: '#3b82f6' },
-    { name: 'Unique', pct: '10.8%', color: '#f59e0b' },
-    { name: 'Legendary', pct: '7.1%', color: '#64748b' },
+    { name: 'Normal', pct: '53.3%' },
+    { name: 'Rare', pct: '17.3%' },
+    { name: 'Uncommon', pct: '11.5%' },
+    { name: 'Unique', pct: '10.8%' },
+    { name: 'Legendary', pct: '7.1%' },
   ],
 }
 
@@ -80,7 +81,7 @@ function parseNum(val: unknown, fallback = 0): number {
 }
 
 function App() {
-  const [selectedFw, setSelectedFw] = useState('전체')
+  const [selectedType, setSelectedType] = useState('전체')
 
   const [recipeData, setRecipeData] = useState<Record<string, string>[]>([])
   const [facilityData, setFacilityData] = useState<Record<string, string>[]>([])
@@ -104,7 +105,7 @@ function App() {
     loadCsv(activityKpisUrl, setActivityData)
   }, [])
 
-  // Framework 01: Recipe levels distribution
+  // Framework 01: Recipe level distribution (01_recipe_levels.csv)
   const fw01Labels =
     recipeData.length > 0
       ? recipeData.map((r) => String(Object.values(r)[0] || ''))
@@ -114,7 +115,7 @@ function App() {
       ? recipeData.map((r) => parseNum(Object.values(r)[1]))
       : [420, 402, 365, 290, 2132]
 
-  // Framework 01: Exact data and colors from 01_recipes_by_station_level.html
+  // Framework 01: Exact configuration from Aqilah's 01_recipes_by_station_level.html
   const stationLabels = [
     'Crafting table',
     'Anvil',
@@ -131,7 +132,7 @@ function App() {
     { label: 'Level 5', data: [120, 233, 0, 117, 0, 0], color: '#8b6ab8' },
   ]
 
-  // Framework 02: Monster mortality bubble chart data
+  // Framework 02: Monster mortality bubble chart (02_monster_death_bubbles.csv)
   const defaultMonsters = [
     { name: 'cragling_weak', deaths: 68, share: 48.2 },
     { name: 'rift_stalker_weak', deaths: 31, share: 22.0 },
@@ -147,7 +148,7 @@ function App() {
     return { label: name, x: idx + 1, y: deaths, r: Math.max(8, Math.round(share * 0.65)), share }
   })
 
-  // Framework 02: Item rarity doughnut chart data
+  // Framework 02: Item rarity distribution (03_item_rarity_reported.csv)
   const rarityLabels =
     rarityData.length > 0
       ? rarityData.map((r) => String(Object.values(r)[0]))
@@ -157,7 +158,7 @@ function App() {
       ? rarityData.map((r) => parseNum(Object.values(r)[1]))
       : [53.3, 17.3, 11.5, 10.8, 7.1]
 
-  // Framework 03: Cumulative activity KPIs
+  // Framework 03: Cumulative activity events (02_reported_activity_kpis.csv)
   const defaultActivities = [
     { label: 'party_changed', count: 4821 },
     { label: 'combat_attack_hits', count: 4352 },
@@ -179,18 +180,11 @@ function App() {
         })
       : defaultActivities.map((a) => a.count)
 
-  const getSectionStyle = (fw: string) => {
-    if (selectedFw === '전체') return { marginBottom: '28px' }
-    return selectedFw === fw
-      ? {
-          marginBottom: '28px',
-          outline: '2px solid #10b981',
-          borderRadius: '16px',
-          padding: '8px',
-          boxShadow: '0 10px 28px rgba(16, 185, 129, 0.12)',
-          transition: 'all 0.2s ease',
-        }
-      : { marginBottom: '28px', opacity: 0.3, transition: 'opacity 0.2s ease' }
+  const getHighlightStyle = (fw: string) => {
+    if (selectedType === '전체' || selectedType === '베타 요약') return {}
+    return selectedType === fw
+      ? { outline: '2px solid #10b981', boxShadow: '0 8px 24px rgba(16, 185, 129, 0.15)' }
+      : { opacity: 0.45, transition: 'opacity 0.2s ease' }
   }
 
   return (
@@ -206,22 +200,22 @@ function App() {
         </a>
         <div className="sidebar-rule" />
         <section className="filter-section">
-          <span className="sidebar-label">분석 프레임워크 (계획서 순서)</span>
+          <span className="sidebar-label">분석 프레임워크</span>
           <nav className="player-filters">
-            {dashboardData.frameworks.map((fw, index) => (
+            {dashboardData.playerTypes.map((type, index) => (
               <button
                 type="button"
-                key={fw}
-                className={`filter-button${selectedFw === fw ? ' active' : ''}`}
-                onClick={() => setSelectedFw(fw)}
+                key={type}
+                className={`filter-button${selectedType === type ? ' active' : ''}`}
+                onClick={() => setSelectedType(type)}
               >
                 <span className={`filter-glyph glyph-${index}`} />
-                <span>{fw}</span>
-                {selectedFw === fw && <span className="filter-check">✓</span>}
+                <span>{type}</span>
+                {selectedType === type && <span className="filter-check">✓</span>}
               </button>
             ))}
           </nav>
-          <p className="filter-caption">Framework 01 → 02 → 03 순차 배치</p>
+          <p className="filter-caption">CSV 데이터 연동 완료 (FW01 → FW02 → FW03)</p>
         </section>
         <div className="sidebar-rule" />
         <section className="period-section">
@@ -249,16 +243,14 @@ function App() {
         <div className="sidebar-bottom">
           <span className="connection-indicator" style={{ background: '#10b981' }} />
           <span>데이터 연동 완료</span>
-          <span className="version-tag">v1.5</span>
+          <span className="version-tag">v1.0</span>
         </div>
       </aside>
 
       <div className="main-area">
         <header className="topbar">
           <div className="breadcrumb">
-            <span>분석</span>
-            <i>/</i>
-            <strong>AKKADIA 프레임워크 01 · 02 · 03 대시보드</strong>
+            <span>분석</span><i>/</i><strong>AKKADIA 프레임워크 01 · 02 · 03 대시보드</strong>
           </div>
           <div className="topbar-actions">
             <span className="beta-tag">베타 리포트 검증됨</span>
@@ -273,213 +265,165 @@ function App() {
         <div className="content">
           <section className="page-title-row">
             <div>
-              <div className="eyebrow">
-                <span />
-                TEAM MVM · 게임 분석 리포트
-              </div>
+              <div className="eyebrow"><span />TEAM MVM · 게임 분석</div>
               <h1>플레이어 인사이트 & 시스템 부하</h1>
-              <p>계획서 구조에 따른 순차 분석: 제작 병목(FW 01) → 전투 및 아이템 희귀도(FW 02) → 활동 및 시스템 부하(FW 03)</p>
+              <p>제작 병목(FW01), 전투 사망 원인(FW02), 활동 밀도 및 시스템 부하(FW03) 통합 분석</p>
             </div>
-            <span className="data-status">
-              <span style={{ background: '#10b981' }} />
-              데이터 연동 및 레이아웃 적용됨
-            </span>
+            <span className="data-status"><span style={{ background: '#10b981' }} />CSV 데이터 연결됨</span>
           </section>
 
-          {/* SECTION 1: FRAMEWORK 01 */}
-          <div style={getSectionStyle('Framework 01')}>
-            <section className="top-players panel" style={{ marginBottom: '16px' }}>
-              <div className="top-player-heading">
-                <span className="top-player-icon" style={{ color: '#10b981' }}>01</span>
-                <h2>Framework 01 — 제작 레시피 및 스테이션 레벨 병목 분석</h2>
-                <span className="heading-rule" />
+          {/* 1. FRAMEWORK 01: Recipe Levels Bar Chart + Aqilah's Station & Facility Level Stacked Bar */}
+          <div className="dashboard-grid bottom-grid">
+            <section className="panel blocks-panel" style={getHighlightStyle('Framework 01')}>
+              <div className="panel-toolbar">
+                <PanelHeading
+                  title="Framework 01: 제작 레시피 레벨별 분포 (3,609개)"
+                  meta="Lv.5 = 59.07% · Lv.2–4 = 29.29%"
+                />
               </div>
-              <div className="top-player-grid">
-                {dashboardData.fw01Kpis.map((kpi, index) => (
-                  <article className="top-player-card" key={kpi.title}>
-                    <span className={`rank-icon rank-${index}`}>{kpi.icon}</span>
-                    <span className="top-player-copy">
-                      <span>{kpi.title}</span>
-                      <strong style={{ fontSize: '1.3rem', color: '#0f172a', fontWeight: 700 }}>{kpi.value}</strong>
-                    </span>
-                    <span className="rank-placeholder" style={{ fontSize: '0.76rem', color: '#475569' }}>
-                      {kpi.note}
-                    </span>
-                  </article>
-                ))}
+              <div style={{ padding: '16px 24px 24px', height: '300px' }}>
+                <Bar
+                  data={{
+                    labels: fw01Labels,
+                    datasets: [
+                      {
+                        label: '레시피 수',
+                        data: fw01Values,
+                        backgroundColor: [
+                          'rgba(16, 185, 129, 0.85)',
+                          'rgba(16, 185, 129, 0.65)',
+                          'rgba(16, 185, 129, 0.45)',
+                          'rgba(16, 185, 129, 0.25)',
+                          '#10b981',
+                        ],
+                        borderRadius: 6,
+                      },
+                    ],
+                  }}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                      x: {
+                        ticks: {
+                          color: '#1e293b',
+                          font: { weight: 'bold' },
+                          maxRotation: 0,
+                          minRotation: 0,
+                        },
+                      },
+                      y: { ticks: { color: '#475569' } },
+                    },
+                    plugins: { legend: { display: false } },
+                  }}
+                />
               </div>
             </section>
 
-            <div className="dashboard-grid bottom-grid">
-              {/* Chart 1A: Recipe Levels Distribution */}
-              <section className="panel blocks-panel">
-                <div className="panel-toolbar">
-                  <PanelHeading
-                    title="Framework 01: 제작 레시피 레벨별 분포 (3,609개)"
-                    meta="Lv.5 = 59.07% · Lv.2–4 = 29.29%"
-                  />
-                </div>
-                <div style={{ padding: '16px 24px 24px', height: '310px' }}>
-                  <Bar
-                    data={{
-                      labels: fw01Labels,
-                      datasets: [
-                        {
-                          label: '레시피 수',
-                          data: fw01Values,
-                          backgroundColor: [
-                            'rgba(16, 185, 129, 0.85)',
-                            'rgba(16, 185, 129, 0.65)',
-                            'rgba(16, 185, 129, 0.45)',
-                            'rgba(16, 185, 129, 0.25)',
-                            '#10b981',
-                          ],
-                          borderRadius: 6,
-                        },
-                      ],
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      scales: {
-                        x: {
-                          ticks: {
-                            color: '#1e293b',
-                            font: { weight: 'bold' },
-                            maxRotation: 0,
-                            minRotation: 0,
-                          },
-                        },
-                        y: { beginAtZero: true, ticks: { color: '#475569' } },
-                      },
-                      plugins: { legend: { display: false } },
-                    }}
-                  />
-                </div>
-              </section>
-
-              {/* Chart 1B: Exact replica of 01_recipes_by_station_level.html */}
-              <section
-                className="panel worlds-panel"
-                style={{
-                  background: '#ffffff',
-                  borderRadius: '14px',
-                  border: '1px solid #e2e8f0',
-                  padding: '20px 24px 18px',
-                }}
-              >
-                <div style={{ marginBottom: '8px' }}>
-                  <h2
-                    style={{
-                      margin: '0 0 4px 0',
-                      fontSize: '1.15rem',
-                      fontWeight: 700,
-                      color: '#1e293b',
-                      letterSpacing: '-0.01em',
-                    }}
-                  >
-                    Recipes by station and facility level
-                  </h2>
-                  <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b' }}>
-                    Click a level in the legend to hide it.
-                  </p>
-                </div>
-                <div style={{ height: '285px' }}>
-                  <Bar
-                    data={{
-                      labels: stationLabels,
-                      datasets: stationStackedSeries.map((s) => ({
-                        label: s.label,
-                        data: s.data,
-                        backgroundColor: s.color,
-                        borderRadius: 0,
-                        barPercentage: 0.72,
-                        categoryPercentage: 0.82,
-                      })),
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      scales: {
-                        x: {
-                          stacked: true,
-                          grid: { color: 'rgba(0, 0, 0, 0.05)' },
-                          ticks: {
-                            color: '#475569',
-                            font: { size: 11, weight: 'normal' },
-                            maxRotation: 0,
-                            minRotation: 0,
-                            autoSkip: false,
-                          },
-                        },
-                        y: {
-                          stacked: true,
-                          beginAtZero: true,
-                          max: 700,
-                          grid: { color: 'rgba(0, 0, 0, 0.06)' },
-                          ticks: {
-                            stepSize: 100,
-                            color: '#64748b',
-                            font: { size: 11 },
-                          },
+            <section
+              className="panel worlds-panel"
+              style={{
+                ...getHighlightStyle('Framework 01'),
+                background: '#ffffff',
+                padding: '18px 24px 16px',
+              }}
+            >
+              <div style={{ marginBottom: '6px' }}>
+                <h2
+                  style={{
+                    margin: '0 0 4px 0',
+                    fontSize: '1.12rem',
+                    fontWeight: 700,
+                    color: '#1e293b',
+                  }}
+                >
+                  Recipes by station and facility level
+                </h2>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b' }}>
+                  Click a level in the legend to hide it.
+                </p>
+              </div>
+              <div style={{ height: '275px' }}>
+                <Bar
+                  data={{
+                    labels: stationLabels,
+                    datasets: stationStackedSeries.map((s) => ({
+                      label: s.label,
+                      data: s.data,
+                      backgroundColor: s.color,
+                      borderRadius: 0,
+                      barPercentage: 0.72,
+                      categoryPercentage: 0.82,
+                    })),
+                  }}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                      x: {
+                        stacked: true,
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                        ticks: {
+                          color: '#475569',
+                          font: { size: 11, weight: 'normal' },
+                          maxRotation: 0,
+                          minRotation: 0,
+                          autoSkip: false,
                         },
                       },
-                      plugins: {
-                        legend: {
-                          display: true,
-                          position: 'top',
-                          align: 'center',
-                          labels: {
-                            color: '#475569',
-                            usePointStyle: false,
-                            boxWidth: 34,
-                            boxHeight: 11,
-                            padding: 14,
-                            font: { size: 11 },
-                          },
+                      y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        max: 700,
+                        grid: { color: 'rgba(0, 0, 0, 0.06)' },
+                        ticks: {
+                          stepSize: 100,
+                          color: '#64748b',
+                          font: { size: 11 },
                         },
                       },
-                    }}
-                  />
-                </div>
-              </section>
-            </div>
+                    },
+                    plugins: {
+                      legend: {
+                        display: true,
+                        position: 'top',
+                        align: 'center',
+                        labels: {
+                          color: '#475569',
+                          usePointStyle: false,
+                          boxWidth: 34,
+                          boxHeight: 11,
+                          padding: 12,
+                          font: { size: 11 },
+                        },
+                      },
+                    },
+                  }}
+                />
+              </div>
+            </section>
           </div>
 
-          {/* SECTION 2: FRAMEWORK 02 */}
-          <div style={getSectionStyle('Framework 02')}>
-            <section className="top-players panel" style={{ marginBottom: '16px' }}>
-              <div className="top-player-heading">
-                <span className="top-player-icon" style={{ color: '#8b5cf6' }}>02</span>
-                <h2>Framework 02 — 전투 효율 · 몬스터 사망 원인 및 아이템 희귀도</h2>
-                <span className="heading-rule" />
+          {/* 2. FRAMEWORK 02: Combat Efficiency Bubble Plot, Item Rarity Doughnut & Verified Summary */}
+          <div className="dashboard-grid primary-grid">
+            <section className="panel behavior-panel" style={getHighlightStyle('Framework 02')}>
+              <div className="panel-toolbar">
+                <PanelHeading
+                  title="Framework 02: 전투 효율 & 몬스터 사망 원인 (Bubble Plot) · 아이템 희귀도 (%)"
+                  meta="타격 4,352회 · 사망 141회 (상위 2종 = 70.2%)"
+                />
               </div>
-              <div className="top-player-grid">
-                {dashboardData.fw02Kpis.map((kpi, index) => (
-                  <article className="top-player-card" key={kpi.title}>
-                    <span className={`rank-icon rank-${index}`}>{kpi.icon}</span>
-                    <span className="top-player-copy">
-                      <span>{kpi.title}</span>
-                      <strong style={{ fontSize: '1.3rem', color: '#0f172a', fontWeight: 700 }}>{kpi.value}</strong>
-                    </span>
-                    <span className="rank-placeholder" style={{ fontSize: '0.76rem', color: '#475569' }}>
-                      {kpi.note}
-                    </span>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            <div className="dashboard-grid bottom-grid">
-              {/* Chart 2A: Monster Death Bubble Plot */}
-              <section className="panel behavior-panel">
-                <div className="panel-toolbar">
-                  <PanelHeading
-                    title="Framework 02: 전투 효율 & 몬스터 사망 원인 (Bubble Plot)"
-                    meta="타격 4,352회 · 사망 141회 (상위 2종 = 70.2%)"
-                  />
-                </div>
-                <div style={{ padding: '16px 24px 12px', height: '300px' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1.35fr 1fr',
+                  gap: '16px',
+                  padding: '16px 24px',
+                  height: '320px',
+                  alignItems: 'center',
+                }}
+              >
+                <div style={{ height: '100%' }}>
                   <Bubble
                     data={{
                       datasets: bubblePoints.map((pt, idx) => ({
@@ -504,204 +448,191 @@ function App() {
                           max: bubblePoints.length + 1,
                           ticks: {
                             color: '#334155',
-                            font: { weight: 'bold' },
                             maxRotation: 0,
                             minRotation: 0,
                             callback: (val: string | number) =>
                               bubblePoints.find((p) => p.x === Number(val))?.label || '',
                           },
                         },
-                        y: {
-                          beginAtZero: true,
-                          max: 90,
-                          ticks: { color: '#334155' },
-                        },
+                        y: { beginAtZero: true, max: 90, ticks: { color: '#334155' } },
                       },
                       plugins: {
-                        legend: {
-                          position: 'top',
-                          labels: { color: '#1e293b', font: { weight: 'bold' } },
-                        },
+                        legend: { labels: { color: '#1e293b', font: { weight: 'bold', size: 11 } } },
                       },
                     }}
                   />
                 </div>
-                <div className="axis-caption">
-                  <span>cragling_weak: 68회 (48.2%) · rift_stalker_weak: 31회 (22.0%)</span>
-                  <span>버블 크기 = 전체 사망 중 차지하는 비율(%)</span>
-                </div>
-              </section>
-
-              {/* Chart 2B: Item Rarity Doughnut Chart */}
-              <section className="panel worlds-panel">
-                <div className="panel-toolbar">
-                  <PanelHeading
-                    title="Framework 02: 아이템 희귀도 비율 (%)"
-                    meta="Normal 53.3% · Rare 17.3%"
-                  />
-                </div>
-                <div style={{ padding: '16px 24px 8px', height: '220px' }}>
-                  <Doughnut
-                    data={{
-                      labels: rarityLabels,
-                      datasets: [
-                        {
-                          data: rarityValues,
-                          backgroundColor: ['#10b981', '#8b5cf6', '#3b82f6', '#f59e0b', '#64748b'],
-                          borderWidth: 0,
-                        },
-                      ],
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: {
-                          position: 'right',
-                          labels: { color: '#1e293b', font: { weight: 'bold', size: 12 }, padding: 14 },
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(5, 1fr)',
-                    gap: '8px',
-                    padding: '8px 24px 16px',
-                  }}
-                >
-                  {dashboardData.rarityList.map((item) => (
-                    <div
-                      key={item.name}
-                      style={{
-                        background: '#f8fafc',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '8px',
-                        padding: '6px 8px',
-                        textAlign: 'center',
+                <div style={{ height: '240px', borderLeft: '1px solid #e2e8f0', paddingLeft: '16px' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
+                    Framework 02: 아이템 희귀도 비율 (%)
+                  </div>
+                  <div style={{ height: '200px' }}>
+                    <Doughnut
+                      data={{
+                        labels: rarityLabels,
+                        datasets: [
+                          {
+                            data: rarityValues,
+                            backgroundColor: ['#10b981', '#8b5cf6', '#3b82f6', '#f59e0b', '#64748b'],
+                            borderWidth: 0,
+                          },
+                        ],
                       }}
-                    >
-                      <span
-                        style={{
-                          display: 'block',
-                          fontSize: '0.72rem',
-                          color: '#475569',
-                          marginBottom: '2px',
-                        }}
-                      >
-                        {item.name}
-                      </span>
-                      <strong style={{ fontSize: '0.9rem', color: item.color }}>{item.pct}</strong>
-                    </div>
-                  ))}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: {
+                            position: 'right',
+                            labels: { color: '#1e293b', font: { weight: 'bold', size: 11 } },
+                          },
+                        },
+                      }}
+                    />
+                  </div>
                 </div>
-              </section>
-            </div>
-          </div>
-
-          {/* SECTION 3: FRAMEWORK 03 */}
-          <div style={getSectionStyle('Framework 03')}>
-            <section className="top-players panel" style={{ marginBottom: '16px' }}>
-              <div className="top-player-heading">
-                <span className="top-player-icon" style={{ color: '#10b981' }}>↗</span>
-                <h2>Framework 03 — 핵심 시스템 & 활동 KPI 카드</h2>
-                <span className="heading-rule" />
               </div>
-              <div className="top-player-grid">
-                {dashboardData.fw03Kpis.map((kpi, index) => (
-                  <article className="top-player-card" key={kpi.title}>
-                    <span className={`rank-icon rank-${index}`}>{kpi.icon}</span>
-                    <span className="top-player-copy">
-                      <span>{kpi.title}</span>
-                      <strong style={{ fontSize: '1.35rem', color: '#0f172a', fontWeight: 700 }}>{kpi.value}</strong>
-                    </span>
-                    <span className="rank-placeholder" style={{ fontSize: '0.78rem', color: '#475569' }}>
-                      {kpi.note}
-                    </span>
-                  </article>
-                ))}
+              <div className="axis-caption">
+                <span>cragling_weak: 68회 (48.2%) · rift_stalker_weak: 31회 (22.0%)</span>
+                <span>버블 크기 = 전체 사망 중 차지하는 비율(%) · 우측 = 아이템 희귀도 분포</span>
               </div>
             </section>
 
-            <div className="dashboard-grid lower-grid">
-              {/* Chart 3A: Horizontal Bar Chart */}
-              <section className="panel flow-panel">
-                <div className="panel-toolbar">
-                  <PanelHeading
-                    title="Framework 03: 활동 이벤트 누적 분포 (Horizontal Bar)"
-                    meta="02_reported_activity_kpis.csv"
-                  />
+            <aside className="panel selected-player-panel" style={getHighlightStyle('Framework 02')}>
+              <PanelHeading title="검증 데이터 요약 & 측정 출처" meta="Beta Report" />
+              <div className="selected-player-identity">
+                <div className="player-avatar">✓</div>
+                <div>
+                  <strong>리포트 검증 완료 지표</strong>
+                  <span>서버 CPU vs 클라이언트 Heap 출처 구분</span>
                 </div>
-                <div style={{ padding: '16px 24px', height: '260px' }}>
-                  <Bar
-                    data={{
-                      labels: activityLabels,
-                      datasets: [
-                        {
-                          label: '누적 이벤트 수',
-                          data: activityCounts,
-                          backgroundColor: '#8b5cf6',
-                          borderRadius: 6,
-                        },
-                      ],
-                    }}
-                    options={{
-                      indexAxis: 'y',
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      scales: {
-                        x: { ticks: { color: '#475569' } },
-                        y: { ticks: { color: '#1e293b', font: { weight: 'bold' } } },
-                      },
-                      plugins: { legend: { display: false } },
-                    }}
-                  />
+              </div>
+              <div className="player-metrics">
+                {dashboardData.detailMetrics.map((m) => (
+                  <div key={m.label}>
+                    <span>{m.label}</span>
+                    <strong>{m.value}</strong>
+                  </div>
+                ))}
+              </div>
+              <div className="favorite-world">
+                <span>측정 상태 안내</span>
+                <strong style={{ fontSize: '0.8rem', color: '#10b981' }}>시간 정렬(Time-aligned) 로그 없음</strong>
+              </div>
+              <div className="world-distribution">
+                <div className="distribution-heading">
+                  <strong>아이템 희귀도 분포 (Reported)</strong>
+                  <span>100%</span>
                 </div>
-                <div className="panel-footnote">
-                  리포트에 기록된 전체 누적 이벤트 합계입니다 (시계열 피크가 아님).
+                <div className="distribution-track" />
+                <div className="distribution-legend">
+                  {dashboardData.rarityList.map((item, index) => (
+                    <span key={item.name}>
+                      <i className={`world-dot world-${index}`} />
+                      {item.name}
+                      <b>{item.pct}</b>
+                    </span>
+                  ))}
                 </div>
-              </section>
+              </div>
+            </aside>
+          </div>
 
-              {/* Chart 3B: Dual-Axis Line Placeholder */}
-              <section className="panel daily-panel">
-                <div className="panel-toolbar">
-                  <PanelHeading
-                    title="Framework 03: 시계열 추이 (Dual-Axis Line Placeholder)"
-                    meta="비활성화됨 (Disabled)"
-                  />
-                </div>
-                <div
-                  style={{
-                    padding: '28px 24px',
-                    margin: '12px 24px 20px',
-                    border: '1.5px dashed #cbd5e1',
-                    borderRadius: '12px',
-                    background: '#f8fafc',
-                    textAlign: 'center',
-                  }}
-                >
-                  <strong style={{ display: 'block', fontSize: '1rem', color: '#10b981', marginBottom: '10px' }}>
-                    Requires timestamped CPU, heap and party_changed events
-                  </strong>
-                  <p style={{ color: '#334155', fontSize: '0.88rem', lineHeight: 1.65, margin: 0 }}>
-                    현재 패키지는 베타 리포트의 누적 합계 및 평균값(Server CPU Avg 0.24%, Client JS Heap 173.6 MB,
-                    party_changed 4,821회)만 포함하고 있습니다. 타임스탬프가 포함된 원본 시계열 로그가 제공되면
-                    이중 축 선형 차트가 활성화됩니다.
-                  </p>
-                </div>
-                <div className="daily-footer">
-                  원본 시계열 데이터 미제공 — 임의의 가상 곡선을 생성하지 않음 (Designer Brief 준수)
-                </div>
-              </section>
+          {/* 3. FRAMEWORK 03: System & Activity KPI Cards + Horizontal Bar + Dual-Axis Placeholder */}
+          <section className="top-players panel" style={getHighlightStyle('Framework 03')}>
+            <div className="top-player-heading">
+              <span className="top-player-icon">↗</span>
+              <h2>Framework 03 — 핵심 시스템 & 활동 KPI 카드</h2>
+              <span className="heading-rule" />
             </div>
+            <div className="top-player-grid">
+              {dashboardData.topKpis.map((kpi, index) => (
+                <article className="top-player-card" key={kpi.title}>
+                  <span className={`rank-icon rank-${index}`}>{kpi.icon}</span>
+                  <span className="top-player-copy">
+                    <span>{kpi.title}</span>
+                    <strong style={{ fontSize: '1.35rem', color: '#0f172a', fontWeight: 700 }}>{kpi.value}</strong>
+                  </span>
+                  <span className="rank-placeholder" style={{ fontSize: '0.78rem', color: '#475569' }}>
+                    {kpi.note}
+                  </span>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <div className="dashboard-grid lower-grid">
+            <section className="panel flow-panel" style={getHighlightStyle('Framework 03')}>
+              <div className="panel-toolbar">
+                <PanelHeading
+                  title="Framework 03: 활동 이벤트 누적 분포 (Horizontal Bar)"
+                  meta="02_reported_activity_kpis.csv"
+                />
+              </div>
+              <div style={{ padding: '16px 24px', height: '260px' }}>
+                <Bar
+                  data={{
+                    labels: activityLabels,
+                    datasets: [
+                      {
+                        label: '누적 이벤트 수',
+                        data: activityCounts,
+                        backgroundColor: '#8b5cf6',
+                        borderRadius: 6,
+                      },
+                    ],
+                  }}
+                  options={{
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                      x: { ticks: { color: '#475569' } },
+                      y: { ticks: { color: '#1e293b', font: { weight: 'bold' } } },
+                    },
+                    plugins: { legend: { display: false } },
+                  }}
+                />
+              </div>
+              <div className="panel-footnote">
+                리포트에 기록된 전체 누적 이벤트 합계입니다 (시계열 피크가 아님).
+              </div>
+            </section>
+
+            <section className="panel daily-panel" style={getHighlightStyle('Framework 03')}>
+              <div className="panel-toolbar">
+                <PanelHeading
+                  title="Framework 03: 시계열 추이 (Dual-Axis Line Placeholder)"
+                  meta="비활성화됨 (Disabled)"
+                />
+              </div>
+              <div
+                style={{
+                  padding: '28px 24px',
+                  margin: '12px 24px 20px',
+                  border: '1.5px dashed #cbd5e1',
+                  borderRadius: '12px',
+                  background: '#f8fafc',
+                  textAlign: 'center',
+                }}
+              >
+                <strong style={{ display: 'block', fontSize: '1rem', color: '#10b981', marginBottom: '10px' }}>
+                  Requires timestamped CPU, heap and party_changed events
+                </strong>
+                <p style={{ color: '#334155', fontSize: '0.88rem', lineHeight: 1.65, margin: 0 }}>
+                  현재 패키지는 베타 리포트의 누적 합계 및 평균값(Server CPU Avg 0.24%, Client JS Heap 173.6 MB,
+                  party_changed 4,821회)만 포함하고 있습니다. 타임스탬프가 포함된 원본 시계열 로그가 제공되면 이중 축
+                  선형 차트가 활성화됩니다.
+                </p>
+              </div>
+              <div className="daily-footer">
+                원본 시계열 데이터 미제공 — 임의의 가상 곡선을 생성하지 않음 (Designer Brief 준수)
+              </div>
+            </section>
           </div>
 
           <footer className="content-footer">
-            <span>
-              <span className="footer-mark">A</span> AKKADIA 플레이어 인사이트 · TEAM MVM
-            </span>
+            <span><span className="footer-mark">A</span> AKKADIA 플레이어 인사이트 · TEAM MVM</span>
             <span>Framework 01 · 02 · 03 데이터 검증 및 시각화 완료</span>
           </footer>
         </div>
