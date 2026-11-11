@@ -1,5 +1,0 @@
-﻿visual_element,dataset_file,recommended_chart,what_is_supported,what_is_not_supported
-Combat overview,01_combat_kpis.csv,Separate KPI cards,Total attack and death event counts,"Death probability, deaths per attack, longitudinal trends"
-Monster causes,02_monster_death_bubbles.csv,Packed bubble chart or ranked lollipop,Deaths by reported monster category,Per-player scatter or per-monster attack rate
-Item rarity,03_item_rarity_reported.csv,Treemap or 100% stacked bar,Rarity distribution of 1036 reported item definitions,Rarity of equipment worn by players
-Requested scatter,NOT_AVAILABLE,Placeholder with clear data-needed message,No valid event-level XY data,Fabricated individual combat points or correlations

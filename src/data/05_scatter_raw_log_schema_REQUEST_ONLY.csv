@@ -1,2 +1,0 @@
-﻿event_id,timestamp,anonymous_player_id,monster_id,combat_encounter_id,attack_count_per_encounter,damage_received_per_encounter,death_flag,equipped_item_id,equipped_item_rarity,notes
-,,,,,,,,,,EMPTY TEMPLATE ONLY; no raw event-level data supplied

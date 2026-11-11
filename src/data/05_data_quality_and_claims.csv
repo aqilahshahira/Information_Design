@@ -1,8 +1,0 @@
-﻿statement,support_status,recommended_label_or_replacement
-Server CPU average is 0.24%,reported in beta analytics PDF,Reported server CPU avg: 0.24%
-CPU maximum equals 1.2%,NOT supported,Reported CPU max < 1.2%
-Client JS heap average is 173.6MB,reported in beta analytics PDF,Reported client heap avg: 173.6 MB
-"There were 4,821 peak party interactions",NOT supported,"Reported party_changed events: 4,821 total"
-CPU spikes align with party interaction peaks,NOT supported,Requires time-aligned event and CPU samples
-No memory leak exists,NOT independently verified,Report labels memory-leak status as 0; no traces to confirm
-Server CPU and client heap can be plotted on a shared time axis today,NOT supported,No timestamps in supplied summary

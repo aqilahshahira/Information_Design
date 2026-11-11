@@ -1,8 +1,0 @@
-﻿component,data_file,field,suggested_presentation,status,note
-Server CPU KPI,01_reported_system_kpis.csv,server_cpu_avg,KPI card,available as report summary,0.24% reported average
-Server CPU max-bound label,01_reported_system_kpis.csv,server_cpu_max_bound,KPI small sublabel,available as reported upper bound,"Label < 1.2%, do not plot observed maximum of 1.2"
-Client JS heap KPI,01_reported_system_kpis.csv,client_js_heap_avg,KPI card,available as report summary,173.6 MB reported average
-Party activity KPI,02_reported_activity_kpis.csv,party_changed,KPI card,available as report summary,"4,821 total events, not peak"
-Other activity comparison,02_reported_activity_kpis.csv,reported_count,bar/dot plot with event categories,available as report summary,Categories represent different event definitions; descriptive only
-CPU & activity over time,04_time_series_schema_REQUEST_ONLY.csv,"timestamp,server_cpu_percent,party_changed_count",dual-axis line chart,NOT AVAILABLE,Requires timestamped aligned samples
-Heap trend / leak check,04_time_series_schema_REQUEST_ONLY.csv,"timestamp,client_js_heap_mb",line chart,NOT AVAILABLE,"Need client heap history, GC cycles, test duration"

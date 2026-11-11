@@ -1,6 +1,0 @@
-﻿metric_id,display_name,value,unit,statistic,comparison,source,data_status,interpretation_caution
-server_cpu_avg,Server CPU average,0.24,percent,average,,AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf p5,reported_summary_only,No timestamps or sample counts; workload unknown
-server_cpu_max_bound,Server CPU maximum,1.2,percent,reported upper bound,strictly less than,AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf p5,reported_summary_only,Do not display as observed max = 1.2%; actual max not provided
-server_memory_utilization,Server memory utilization,4.3,percent,reported value,,AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf p5,reported_summary_only,No time-series or memory capacity context
-client_js_heap_avg,Client JS heap average,173.6,MB,average,,AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf p5,reported_summary_only,Client browser metric; not same unit or device as server CPU
-memory_leak_reported,Memory leak status,0,reported leaks,report label,,AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf p5,unverified_report_claim,The report says 0 Leak; no underlying memory traces or methodology to validate absence of leaks

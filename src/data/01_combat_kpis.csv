@@ -1,5 +1,0 @@
-﻿metric_id,label_en,label_ko,value,unit,source,source_page,data_status
-attack_resolved,Attack Hits,전투 타격,4352,events,AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf,4,reported_aggregate_only
-character_died,Character Deaths,캐릭터 사망,141,events,AKKADIA_Beta_Gameplay_Item_Analytics_ (3).pdf,4,reported_aggregate_only
-top_two_death_count,Top 2 Monster Deaths,상위 2종 몬스터 사망,99,deaths,derived_from_pdf_summary,4,derived_from_reported_aggregates
-top_two_death_share,Top 2 Monster Death Share,상위 2종 사망 비율,70.21,percent,derived_from_pdf_summary,4,derived_from_reported_aggregates
