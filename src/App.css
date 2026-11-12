@@ -30,6 +30,7 @@
   display: flex;
   width: 252px;
   flex-direction: column;
+  overflow-y: auto;
   padding: 27px 19px 15px;
   border-right: 1px solid var(--line);
   background: linear-gradient(180deg, #0d1420 0%, #0b111c 100%);
@@ -553,6 +554,155 @@
 .lower-grid,
 .bottom-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.reference-charts-grid {
+  align-items: stretch;
+}
+
+.reference-primary-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.reference-secondary-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reference-chart-card {
+  min-width: 0;
+  padding: 14px;
+}
+
+.reference-panel-heading h2 {
+  margin: 0;
+  color: #d7dfe9;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.reference-panel-heading p,
+.reference-summary {
+  margin: 5px 0 0;
+  color: #8491a4;
+  font-size: 11px;
+}
+
+.reference-sidebar-filters {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(82, 101, 156, 0.15);
+}
+
+.reference-filter,
+.reference-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #8491a4;
+  font-size: 10px;
+}
+
+.reference-sidebar-filters .reference-filter {
+  display: grid;
+  gap: 5px;
+}
+
+.reference-sidebar-filters .reference-filter > span {
+  color: #747f9a;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.reference-filter > span {
+  margin-right: 2px;
+}
+
+.reference-filter > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.reference-filter button,
+.reference-select select {
+  border: 1px solid rgba(132, 145, 164, 0.24);
+  border-radius: 12px;
+  padding: 3px 8px;
+  background: #111a28;
+  color: #b8c4d2;
+  font: inherit;
+  font-size: 10px;
+}
+
+.reference-filter button {
+  cursor: pointer;
+}
+
+.reference-filter button.active {
+  border-color: #3b6ea8;
+  background: #3b6ea8;
+  color: #fff;
+}
+
+.reference-select select {
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.reference-sidebar-filters .reference-select {
+  display: grid;
+  gap: 5px;
+  color: #747f9a;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.reference-sidebar-filters .reference-filter button,
+.reference-sidebar-filters .reference-select select {
+  min-height: 31px;
+  border: 1px solid rgba(81, 102, 158, 0.2);
+  border-radius: 7px;
+  padding: 4px 7px;
+  background: #fff;
+  color: #44516d;
+  font-size: 0.72rem;
+}
+
+.reference-sidebar-filters .reference-filter button.active {
+  border-color: #3b6ea8;
+  background: #3b6ea8;
+  color: #fff;
+}
+
+.reference-sidebar-filters .reference-select select {
+  width: 100%;
+}
+
+.reference-sidebar-filters .reference-filter button:focus-visible,
+.reference-sidebar-filters .reference-select select:focus-visible {
+  outline: 2px solid #3b6ea8;
+  outline-offset: 2px;
+}
+
+.reference-chart {
+  position: relative;
+  min-width: 0;
+  height: 330px;
+}
+
+.reference-removal-chart {
+  height: 340px;
+}
+
+.reference-scatter-chart {
+  height: 340px;
+}
+
+.reference-demand-chart {
+  height: 430px;
 }
 
 .behavior-panel,
@@ -1529,6 +1679,10 @@
   .primary-grid,
   .lower-grid,
   .bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reference-primary-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
