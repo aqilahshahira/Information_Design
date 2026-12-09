@@ -55,10 +55,10 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
           </>
         )}
       </div>
-      <div className="grid" style={{ gridTemplateColumns: '110px repeat(5,1fr)' }}>
+      <div className="grid" style={{ gridTemplateColumns: '116px repeat(5,1fr)' }}>
         <div />
         {LEVELS.map((l) => (
-          <div key={l} className="sub">
+          <div key={l} className="sub" style={{ fontWeight: 600 }}>
             L{l}
           </div>
         ))}
@@ -68,7 +68,10 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
               {f.name}
             </div>
             {cells[fi].map(([u, dead], li) => {
-              const a = dead ? Math.max(0.1, Math.sqrt(dead / max)) : 0;
+              // Sequential Color Scale: keep low counts calm so true bottlenecks pop
+              const ratio = dead / max;
+              const alpha = dead === 0 ? 0 : Math.min(0.96, 0.06 + Math.pow(ratio, 0.62) * 0.9);
+              const isDarkText = alpha <= 0.48;
               return (
                 <button
                   key={li}
@@ -78,12 +81,13 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
                   aria-label={`${f.name} L${li + 1}: ${dead} of ${u + dead} recipes are ${labels[1].toLowerCase()}`}
                   onClick={() => onCell(fi, li + 1)}
                   style={{
-                    background: a ? `rgba(var(--org),${a.toFixed(2)})` : 'var(--bg)',
-                    color: a > 0.55 ? '#fff' : 'var(--ink)',
+                    background: alpha ? `rgba(var(--org),${alpha.toFixed(2)})` : 'var(--bg)',
+                    borderColor: alpha ? 'transparent' : 'var(--line)',
+                    color: isDarkText ? 'var(--ink)' : '#ffffff',
                   }}
                 >
-                  {dead}
-                  <span style={{ opacity: 0.8 }}>/{u + dead}</span>
+                  <span style={{ fontWeight: dead > 0 && ratio > 0.25 ? 700 : 500 }}>{dead}</span>
+                  <span style={{ opacity: isDarkText ? 0.65 : 0.85 }}>/{u + dead}</span>
                 </button>
               );
             })}
@@ -94,7 +98,7 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
         Cell = {labels[1].toLowerCase()} / designed. Darker orange = more recipes marked “{labels[1]}”. Press a cell to
         filter. {ui.item !== null && <>Only recipes that make or use <b>{ds.items[ui.item].en}</b>. </>}Largest: {tops.map((t) => `${ds.facilities[t.f].name} L${t.l + 1} (${t.n})`).join(', ')}
       </div>
-      <div className="row">
+      <div className="row" style={{ marginTop: 8 }}>
         <label className="chip" htmlFor="craft-log">
           Load craft log CSV
         </label>
