@@ -151,3 +151,22 @@ svg text{font-size:12px}
 .tree-fit{height:140px;overflow:hidden}.tree-fit svg{width:100%;height:100%;display:block}
 .tree-fit.u{height:250px}
 .netzoom{overflow:hidden;position:relative}.zoom button{min-height:22px!important;padding:0 8px}
+/* Typography hierarchy: 24 brand · 18 panel title · 13 body/data/labels · 12 caption (minimum) */
+:root{--t-brand:24px;--t-title:18px;--t-body:13px;--t-cap:12px}
+h1{font-size:var(--t-brand);font-weight:800}
+.panel h2,section>h2,.filters h2,.dash h2{font-size:var(--t-title)!important;font-weight:700;line-height:1.25}
+h3{font-size:var(--t-body);font-weight:700}
+body,button,select,input,.kpi b,.dash .kpi b,.filters b,.pages b,svg text,#pA .grid,#pA .grid *{font-size:var(--t-body)}
+.dash .kpi b{font-size:var(--t-body)!important;font-weight:700}
+.sub,.leg,.tag,#pB .leg,#pB>.leg,.dash .kpi .sub,#pA .kpi .sub,.pages span,.selbox,.nets{font-size:var(--t-cap)!important;font-weight:400}
+.sub b,.leg b{font-weight:700}
+svg text{font-size:var(--t-body)}
+.filters b{font-weight:600}
+@media (min-width:1100px){.dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"A B" "C C" "D D" "E F"}#pG{grid-area:E}#pH{grid-area:F}}
+.mini{width:100%;height:190px;display:block}
+.tree-fit.u{height:200px}
+@media (min-width:1100px){.dash{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"A B E" "C C F" "D D D"}#pH .mini{height:250px}}
+.sidestats{margin:0;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sidestats div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sidestats dt{font-size:var(--t-cap);color:var(--sub)}
+.sidestats dd{margin:0;font-size:var(--t-body);font-weight:700}

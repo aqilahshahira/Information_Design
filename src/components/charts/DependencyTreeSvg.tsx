@@ -95,7 +95,7 @@ export function DependencyTreeSvg({ ds, layout, label, selected, filter, onSelec
             <text x={44} y={16} style={{ stroke: 'none', fontWeight: 700, fontSize: 13 }}>
               {clip(item.en, 14)}
             </text>
-            <text x={44} y={31} style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 10.5 }}>
+            <text x={44} y={31} style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 11 }}>
               {clip(sub, 25)}
             </text>
             <text x={nodeW - 8} y={17} textAnchor="end" style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 12 }}>

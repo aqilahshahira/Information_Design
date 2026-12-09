@@ -63,11 +63,11 @@ export function UsageTreeSvg({ ds, layout, label, onInspect, onToggle, fit }: Pr
             <rect width={nodeW} height={nodeH} rx={6} fill={eq ? 'var(--accbg)' : 'var(--card)'} stroke={isRoot ? 'var(--blue)' : folded ? 'var(--acc)' : 'var(--line)'} strokeDasharray={folded ? '4 3' : undefined} strokeWidth={isRoot ? 2.5 : 1} />
             <rect width={4} height={nodeH} rx={2} fill={color} />
             {item.icon && <image href={item.icon} x={9} y={(nodeH - 18) / 2} width={18} height={18} />}
-            <text x={32} y={18} style={{ stroke: 'none', fontWeight: eq || isRoot ? 600 : 400, fontSize: 11.5 }}>
+            <text x={32} y={18} style={{ stroke: 'none', fontWeight: eq || isRoot ? 600 : 400, fontSize: 13 }}>
               {clip(item.en, 20)}
             </text>
             {(eq || node.count > 0 || folded) && (
-              <text x={nodeW - 6} y={18} textAnchor="end" style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 10 }}>
+              <text x={nodeW - 6} y={18} textAnchor="end" style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 12 }}>
                 {eq ? `${steps} st` : folded ? `▸ ${node.hidden} eq` : `${node.count} eq`}
               </text>
             )}

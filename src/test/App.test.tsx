@@ -19,8 +19,8 @@ describe('App', () => {
     await loaded();
     for (const id of ['pA', 'pB', 'pC', 'pD']) expect(document.getElementById(id)).toBeInTheDocument();
     expect(document.getElementById('pE')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Review/ }));
-    expect(within(document.getElementById('pE')!).getByText('Review first')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Insights/ }));
+    expect(within(document.getElementById('pE')!).getByText('Insights to act on')).toBeInTheDocument();
     expect(document.getElementById('pA')).toBeNull();
   });
 
@@ -51,7 +51,7 @@ describe('App', () => {
 
   it('jumps from a review card to its evidence', async () => {
     await loaded();
-    fireEvent.click(screen.getByRole('button', { name: /Review/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Insights/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Show path' }));
     expect(screen.getByText(/Dependency tree:/)).toBeInTheDocument();
     expect(document.getElementById('pE')).toBeNull();

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConnectionsPanel } from './components/ConnectionsPanel';
 import { DecisionRail } from './components/DecisionRail';
 import { DesignedUsedPanel } from './components/DesignedUsedPanel';
+import { SidebarStats } from './components/SidebarStats';
+import { InsightPanels } from './components/InsightPanels';
 import { EquipmentPanels } from './components/EquipmentPanel';
 import { FilterBar } from './components/FilterBar';
 import { IngredientPanel } from './components/IngredientPanel';
@@ -84,13 +86,14 @@ export function App() {
         <nav className="pages" aria-label="Pages">
           <button type="button" aria-current={page === 'dash' ? 'page' : undefined} onClick={() => setPage('dash')}>
             <b>Explore</b>
-            <span>5 graphs</span>
+            <span>7 graphs</span>
           </button>
           <button type="button" aria-current={page === 'review' ? 'page' : undefined} onClick={() => setPage('review')}>
-            <b>Review</b>
+            <b>Insights</b>
             <span>what to check next</span>
           </button>
         </nav>
+        <SidebarStats ds={ds} ix={ix} ui={ui} />
         <FilterBar
           ds={ds}
           ui={ui}
@@ -126,6 +129,13 @@ export function App() {
             onItem={(item) => patch({ item })}
           />
           <EquipmentPanels ds={ds} ui={ui} onItem={(item) => patch({ item })} />
+          <InsightPanels
+            ds={ds}
+            ui={ui}
+            onCell={(facility, level) =>
+              setUi((s) => (s.facility === facility && s.level === level ? { ...s, facility: -1, level: 0 } : { ...s, facility, level }))
+            }
+          />
         </main>
       ) : (
         <main className="review">

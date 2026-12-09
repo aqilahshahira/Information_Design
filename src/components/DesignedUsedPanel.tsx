@@ -1,8 +1,8 @@
 import { Fragment, useMemo, useState } from 'react';
 import { LEVELS } from '../constants';
-import { filterRecipes, involvesItem, isUsed, parseCraftLog } from '../lib/select';
+import { involvesItem, isUsed, parseCraftLog } from '../lib/select';
 import type { Dataset, Indexes, UiState } from '../types';
-import { Kpi, Panel } from './Panel';
+import { Panel } from './Panel';
 
 interface Props {
   ds: Dataset;
@@ -16,9 +16,8 @@ interface Props {
 export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
   const [logError, setLogError] = useState<string | null>(null);
   const labels = ui.craftLog ? ['Crafted', 'Never crafted'] : ['Feeds another recipe', 'Dead end'];
-  const { cells, designed, used, max, tops } = useMemo(() => {
+  const { cells, max, tops } = useMemo(() => {
     const all = ds.recipes.filter((r) => involvesItem(r, ui.item));
-    const cur = filterRecipes(all, ui);
     const cells = ds.facilities.map(() => LEVELS.map(() => [0, 0]));
     for (const r of all) cells[r.facility][r.level - 1][isUsed(r, ui.craftLog, ix) ? 0 : 1]++;
     const max = Math.max(1, ...cells.flat().map((c) => c[1]));
@@ -28,8 +27,6 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
       .slice(0, 3);
     return {
       cells,
-      designed: cur.length,
-      used: cur.filter((r) => isUsed(r, ui.craftLog, ix)).length,
       max,
       tops,
     };
@@ -48,11 +45,6 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
       title="Designed vs used"
       why="One grid shows facility and level together, so the biggest gap stands out without comparing two charts."
     >
-      <div className="kpis">
-        <Kpi label="Designed" value={designed.toLocaleString()} />
-        <Kpi label={labels[0]} value={`${used.toLocaleString()} (${designed ? Math.round((used / designed) * 100) : 0}%)`} />
-        <Kpi label={labels[1]} value={(designed - used).toLocaleString()} />
-      </div>
       <div className="note" style={{ margin: '10px 0' }}>
         {ui.craftLog ? (
           'Based on the loaded craft log.'

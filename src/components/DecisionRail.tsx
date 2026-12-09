@@ -34,7 +34,7 @@ export function DecisionRail({ ds, scope, decisions: d, onFacility, onItem, onUn
   return (
     <Panel
       id="pE"
-      title="Review first"
+      title="Insights to act on"
       why="Each card names a condition to review, shows the evidence, and jumps back to the Explore panel behind the numbers. These are starting points, not automatic fixes."
     >
       <div className="sub" style={{ marginBottom: 8 }}>
