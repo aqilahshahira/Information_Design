@@ -32,6 +32,7 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
     };
   }, [ds, ix, ui.facility, ui.level, ui.item, ui.craftLog]);
 
+  const shownLevels = ui.level > 0 ? [ui.level] : LEVELS;
   const readFile = async (file: File | undefined) => {
     if (!file) return;
     const { log, matched } = parseCraftLog(await file.text(), ds.recipes);
@@ -42,7 +43,7 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
   return (
     <Panel
       id="pA"
-      title="Designed vs used"
+      title={ui.item !== null ? `Where does ${ds.items[ui.item].en} go unused?` : 'Where does designed content go unused?'}
       why="One grid shows facility and level together, so the biggest gap stands out without comparing two charts."
     >
       <div className="note" style={{ margin: '10px 0' }}>
@@ -55,23 +56,25 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
           </>
         )}
       </div>
-      <div className="grid" style={{ gridTemplateColumns: '116px repeat(5,1fr)' }}>
+      <div className="grid" style={{
+          gridTemplateColumns: `110px repeat(${shownLevels.length},1fr)`,
+          ...(ui.facility >= 0 ? { gridTemplateRows: 'auto 56px', gridAutoRows: '56px', alignContent: 'start' } : {}),
+        }}>
         <div />
-        {LEVELS.map((l) => (
-          <div key={l} className="sub" style={{ fontWeight: 600 }}>
+        {shownLevels.map((l) => (
+          <div key={l} className="sub">
             L{l}
           </div>
         ))}
-        {ds.facilities.map((f, fi) => (
+        {ds.facilities.map((f, fi) =>
+          ui.facility >= 0 && ui.facility !== fi ? null : (
           <Fragment key={f.key}>
             <div className="r" style={{ display: 'flex', alignItems: 'center' }}>
               {f.name}
             </div>
             {cells[fi].map(([u, dead], li) => {
-              // Sequential Color Scale: keep low counts calm so true bottlenecks pop
-              const ratio = dead / max;
-              const alpha = dead === 0 ? 0 : Math.min(0.96, 0.06 + Math.pow(ratio, 0.62) * 0.9);
-              const isDarkText = alpha <= 0.48;
+              if (ui.level > 0 && ui.level !== li + 1) return null;
+              const a = dead ? Math.max(0.1, Math.sqrt(dead / max)) : 0;
               return (
                 <button
                   key={li}
@@ -81,24 +84,24 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
                   aria-label={`${f.name} L${li + 1}: ${dead} of ${u + dead} recipes are ${labels[1].toLowerCase()}`}
                   onClick={() => onCell(fi, li + 1)}
                   style={{
-                    background: alpha ? `rgba(var(--org),${alpha.toFixed(2)})` : 'var(--bg)',
-                    borderColor: alpha ? 'transparent' : 'var(--line)',
-                    color: isDarkText ? 'var(--ink)' : '#ffffff',
+                    background: a ? `rgba(var(--org),${a.toFixed(2)})` : 'var(--bg)',
+                    color: a > 0.55 ? '#fff' : 'var(--ink)',
                   }}
                 >
-                  <span style={{ fontWeight: dead > 0 && ratio > 0.25 ? 700 : 500 }}>{dead}</span>
-                  <span style={{ opacity: isDarkText ? 0.65 : 0.85 }}>/{u + dead}</span>
+                  {dead}
+                  <span style={{ opacity: 0.8 }}>/{u + dead}</span>
                 </button>
               );
             })}
           </Fragment>
-        ))}
+          ),
+        )}
       </div>
       <div className="sub" style={{ margin: '6px 0' }}>
         Cell = {labels[1].toLowerCase()} / designed. Darker orange = more recipes marked “{labels[1]}”. Press a cell to
         filter. {ui.item !== null && <>Only recipes that make or use <b>{ds.items[ui.item].en}</b>. </>}Largest: {tops.map((t) => `${ds.facilities[t.f].name} L${t.l + 1} (${t.n})`).join(', ')}
       </div>
-      <div className="row" style={{ marginTop: 8 }}>
+      <div className="row">
         <label className="chip" htmlFor="craft-log">
           Load craft log CSV
         </label>

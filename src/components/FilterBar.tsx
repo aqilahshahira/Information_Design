@@ -86,7 +86,7 @@ export function FilterBar({ ds, ui, onFacility, onLevel, onPickItem, onReset }: 
             </button>
           </>
         ) : (
-          <div className="sub">No item selected. Press any bar, node, bubble or chip to link all panels to it.</div>
+          <div className="sub">Tip: click any bar, heatmap cell, node or line point to link every graph.</div>
         )}
       </div>
       <button type="button" className="chip" onClick={onReset}>

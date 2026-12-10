@@ -43,7 +43,7 @@ export function ConnectionsPanel({ ds, ui, onLimit, onItem }: Props) {
   return (
     <Panel
       id="pC"
-      title="Connections"
+      title={target !== null ? `What does ${ds.items[target].en} link to?` : 'What links to the selected item?'}
       why="The network shows one item in detail: what it is made from on the left, what it is used in on the right. Press any node to select it."
     >
       {net ? (

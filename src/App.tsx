@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConnectionsPanel } from './components/ConnectionsPanel';
 import { DecisionRail } from './components/DecisionRail';
 import { DesignedUsedPanel } from './components/DesignedUsedPanel';
+import { FindingsStrip } from './components/FindingsStrip';
 import { SidebarStats } from './components/SidebarStats';
 import { InsightPanels } from './components/InsightPanels';
 import { EquipmentPanels } from './components/EquipmentPanel';
 import { FilterBar } from './components/FilterBar';
 import { IngredientPanel } from './components/IngredientPanel';
+import { decodeHash, encodeHash } from './lib/urlState';
 import { computeDecisions } from './lib/decisions';
 import { buildIndexes, loadDataset } from './lib/dataset';
 import type { Dataset, Indexes, UiState } from './types';
@@ -38,13 +40,23 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [ui, setUi] = useState<UiState>(initialUi);
   const [page, setPage] = useState<'dash' | 'review'>('dash');
+  const [ready, setReady] = useState(false);
   const patch = useCallback((p: Partial<UiState>) => setUi((s) => ({ ...s, ...p })), []);
 
   useEffect(() => {
     loadDataset()
-      .then((ds) => setData({ ds, ix: buildIndexes(ds) }))
+      .then((ds) => {
+        setData({ ds, ix: buildIndexes(ds) });
+        setUi((s) => ({ ...s, ...decodeHash(window.location.hash, { facilities: ds.facilities.length, items: ds.items.length }) }));
+        setReady(true);
+      })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
+  useEffect(() => {
+    if (!ready) return;
+    const h = encodeHash(ui);
+    if (h !== window.location.hash) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${h}`);
+  }, [ready, ui.facility, ui.level, ui.item]);
   const decisions = useMemo(
     () => (data ? computeDecisions(data.ds, data.ix, { facility: ui.facility, level: ui.level, item: ui.item }) : null),
     [data, ui.facility, ui.level, ui.item],
@@ -139,6 +151,7 @@ export function App() {
         </main>
       ) : (
         <main className="review">
+          <FindingsStrip ds={ds} ix={ix} ui={ui} />
           <DecisionRail
             ds={ds}
             scope={

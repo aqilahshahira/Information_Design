@@ -44,7 +44,7 @@ export function IngredientPanel({ ds, ui, onMeasure, onItem, onShowUnused }: Pro
   return (
     <Panel
       id="pB"
-      title="Top ingredients"
+      title={ui.item !== null ? `How does ${ds.items[ui.item].en} rank among ingredients?` : 'Which ingredients matter most?'}
       why="“Used by many recipes” and “linked to many items” answer the same question, so there is one list and a switch for the measure."
     >
       <div style={{ display: 'flex', height: 22, borderRadius: 4, overflow: 'hidden' }}>

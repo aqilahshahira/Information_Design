@@ -102,7 +102,7 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
     return (
       <Panel
         id="pD"
-        title={`Equipment that uses ${name(ui.item)}`}
+        title={`Which equipment uses ${name(ui.item)}?`}
         why="Usage tree: the selected ingredient on the left, everything built from it to the right, ending in equipment. Press an equipment box to see its dependency tree."
       >
         {usage.count ? (
@@ -153,7 +153,7 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
     <>
       <Panel
         id="pD"
-        title={target !== null ? `Dependency tree: ${name(target)}` : 'Dependency tree'}
+        title={target !== null ? `Why is it complex? Dependency tree: ${name(target)}` : 'Why is it complex? Dependency tree'}
         why="Dependency tree of the selected equipment: finished item on the left, starting materials on the right."
       >
         {tree && layout && target !== null ? (

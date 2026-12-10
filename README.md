@@ -1,17 +1,21 @@
 # AKKADIA Crafting Growth Explorer
 
-A one-page dashboard for game system and progression designers. It answers five questions
-about a crafting catalog and shows where progression may get stuck.
+An explorer for game system and progression designers. Where recipe planners answer "what does one item need?",
+this answers "where does the whole recipe set stall?". Every graph follows the same facility, level and item filters.
 
-| Tag | Question | Panel |
+| Panel | Question | Component |
 |---|---|---|
-| Q1 | Where is the gap between designed and used recipes largest? | `DesignedUsedPanel` |
-| Q2 · Q3 | Which ingredients are used often and connect to many items? | `IngredientPanel`, `ConnectionsPanel` |
-| Q4 | Which equipment is complex, and why? | `EquipmentPanel`: (1) bubble scatter of crafting steps × starting materials, (2) dependency tree of the selected equipment |
-| Q5 | Which crafting conditions should we review first, and what evidence supports that? | `DecisionRail` |
+| Key findings | What should I look at first? (three sentences, with advice, that follow the filters) | `FindingsStrip`, `lib/findings.ts` |
+| Heatmap | Where does designed content go unused? | `DesignedUsedPanel` |
+| Ingredient bars | Which ingredients matter most? | `IngredientPanel` |
+| Crafting depth | How deep is the content? | `InsightPanels` |
+| Network | What links to the selected item? | `ConnectionsPanel` (zoom with buttons or wheel, drag to pan) |
+| Unlock by level | When does content unlock? | `InsightPanels` |
+| Dependency tree | Why is it complex? / Which equipment uses it? | `EquipmentPanel` |
+| Insights page | Which conditions should we review first? | `DecisionRail` |
 
-A filter bar (facility, level, item) controls every panel. Pressing a grid cell, a ranking row or a network node
-selects it everywhere.
+
+Filters (facility, level, item) are kept in the URL hash, for example `#f=2&l=3&i=123`, so a view can be shared.
 
 ## Run it
 
@@ -19,7 +23,7 @@ selects it everywhere.
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-check + production build into dist/
-npm test           # 12 tests: data logic and the main interactions
+npm test           # data logic, findings, URL state and the main interactions
 ```
 
 Needs Node 18+.
@@ -62,10 +66,12 @@ src/
     dataset.ts             load + parse JSON, build indexes (uses, products, progression)
     select.ts              filtering, counts, "used" definition, craft-log parsing
     network.ts             one item's inflow / outflow
-    flow.ts                ingredient → facility → level flow layout
+    findings.ts            the Key findings sentences
+    urlState.ts            filters <-> URL hash
+    equipment.ts           equipment grouping, routes, scope
     path.ts                dependency tree builder and layout (loop-safe)
     decisions.ts           the four review cards
-  components/              one file per panel; charts/ holds the two SVG charts
+  components/              one file per panel; charts/ holds the SVG charts
   styles.css               design tokens (light and dark) and component styles
   test/                    vitest + Testing Library
 scripts/build_data.py      CSV → JSON
@@ -73,7 +79,7 @@ scripts/build_data.py      CSV → JSON
 
 ## Design rules the code follows
 
-- Every panel has one job and is tagged with the question it answers.
+- Every panel has one job and its title is the question it answers.
 - If two views show the same information, only one exists. The `why` line on each panel says why.
 - Colors keep one meaning: green = selected or used, gray = baseline, orange = unused or dead end, blue = counts.
 - Wording says "candidate" and "review", never "problem" or "fix": the data shows design structure and does not

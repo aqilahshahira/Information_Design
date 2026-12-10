@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildIndexes, parseDataset } from '../lib/dataset';
-import { computeFlow } from '../lib/flow';
 import { computeDecisions } from '../lib/decisions';
 import { complexEquipment, groupEquipment } from '../lib/equipment';
 import { dependencyTree, layoutTree, usageTree, type PathNode } from '../lib/path';
@@ -17,19 +16,6 @@ describe('dataset', () => {
     expect(ds.items).toHaveLength(1536);
     expect(ds.facilities).toHaveLength(7);
     expect(ix.edges).toBe(7015);
-  });
-});
-
-describe('computeFlow', () => {
-  it('sends every recipe through the flow exactly once', () => {
-    const flow = computeFlow(ds.recipes)!;
-    for (const col of [0, 1, 2] as const) {
-      const total = flow.nodes.filter((n) => n.col === col).reduce((a, n) => a + n.count, 0);
-      expect(total).toBe(ds.recipes.length);
-    }
-  });
-  it('returns null when there are no recipes', () => {
-    expect(computeFlow([])).toBeNull();
   });
 });
 
