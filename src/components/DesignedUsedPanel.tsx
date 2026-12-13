@@ -1,8 +1,10 @@
 import { Fragment, useMemo, useState } from 'react';
 import { LEVELS } from '../constants';
-import { involvesItem, isUsed, parseCraftLog } from '../lib/select';
+import { filterRecipes, involvesItem, isUsed, parseCraftLog } from '../lib/select';
 import type { Dataset, Indexes, UiState } from '../types';
+import { availability } from '../lib/availability';
 import { Panel } from './Panel';
+import { Unavailable } from './Unavailable';
 
 interface Props {
   ds: Dataset;
@@ -10,12 +12,13 @@ interface Props {
   ui: UiState;
   onCell: (facility: number, level: number) => void;
   onCraftLog: (log: UiState['craftLog']) => void;
+  onItem?: (item: number) => void;
 }
 
 /** Q1: designed vs used, as one facility × level grid. */
-export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
+export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog, onItem }: Props) {
   const [logError, setLogError] = useState<string | null>(null);
-  const labels = ui.craftLog ? ['Crafted', 'Never crafted'] : ['Feeds another recipe', 'Dead end'];
+  const labels = ui.craftLog ? ['Crafted', 'Never crafted'] : ['Used by other recipes', 'Unused by other recipes'];
   const { cells, max, tops } = useMemo(() => {
     const all = ds.recipes.filter((r) => involvesItem(r, ui.item));
     const cells = ds.facilities.map(() => LEVELS.map(() => [0, 0]));
@@ -32,6 +35,14 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
     };
   }, [ds, ix, ui.facility, ui.level, ui.item, ui.craftLog]);
 
+  /** the unused recipes under the current filters, so the counts in the grid can be inspected */
+  const unusedList = useMemo(
+    () =>
+      filterRecipes(ds.recipes.filter((r) => involvesItem(r, ui.item)), ui)
+        .filter((r) => !isUsed(r, ui.craftLog, ix))
+        .sort((a, b) => a.facility - b.facility || a.level - b.level),
+    [ds, ix, ui.facility, ui.level, ui.item, ui.craftLog],
+  );
   const shownLevels = ui.level > 0 ? [ui.level] : LEVELS;
   const readFile = async (file: File | undefined) => {
     if (!file) return;
@@ -44,7 +55,7 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
     <Panel
       id="pA"
       title={ui.item !== null ? `Where does ${ds.items[ui.item].en} go unused?` : 'Where does designed content go unused?'}
-      why="One grid shows facility and level together, so the biggest gap stands out without comparing two charts."
+      why="Each cell shows unused recipes / all recipes for one facility and level. Darker orange means more unused recipes. Click a cell to filter every graph."
     >
       <div className="note" style={{ margin: '10px 0' }}>
         {ui.craftLog ? (
@@ -56,7 +67,8 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
           </>
         )}
       </div>
-      <div className="grid" style={{
+      <Unavailable ds={ds} ui={ui} />
+      <div className="grid" hidden={availability(ds, ui)?.missing} style={{
           gridTemplateColumns: `110px repeat(${shownLevels.length},1fr)`,
           ...(ui.facility >= 0 ? { gridTemplateRows: 'auto 56px', gridAutoRows: '56px', alignContent: 'start' } : {}),
         }}>
@@ -101,8 +113,23 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
         Cell = {labels[1].toLowerCase()} / designed. Darker orange = more recipes marked “{labels[1]}”. Press a cell to
         filter. {ui.item !== null && <>Only recipes that make or use <b>{ds.items[ui.item].en}</b>. </>}Largest: {tops.map((t) => `${ds.facilities[t.f].name} L${t.l + 1} (${t.n})`).join(', ')}
       </div>
+      {unusedList.length > 0 && (
+        <details className="unusedlist">
+          <summary>
+            <b>Show the {unusedList.length.toLocaleString()} unused recipes</b>
+          </summary>
+          <div className="chips">
+            {unusedList.slice(0, 30).map((r) => (
+              <button key={r.idx} type="button" className="tagchip" title={r.id} onClick={() => onItem?.(r.outputs[0])}>
+                {ds.items[r.outputs[0]].en} <span className="sub">{ds.facilities[r.facility].name} L{r.level}</span>
+              </button>
+            ))}
+            {unusedList.length > 30 && <span className="sub">+{(unusedList.length - 30).toLocaleString()} more · click a heatmap cell to narrow down</span>}
+          </div>
+        </details>
+      )}
       <div className="row">
-        <label className="chip" htmlFor="craft-log">
+        <label className="chip" htmlFor="craft-log" title="Optional. A CSV with two columns: recipe_id, count. Switches the grid from structure-based to real usage.">
           Load craft log CSV
         </label>
         <input id="craft-log" type="file" accept=".csv,text/csv" hidden onChange={(e) => readFile(e.target.files?.[0])} />
@@ -112,7 +139,10 @@ export function DesignedUsedPanel({ ds, ix, ui, onCell, onCraftLog }: Props) {
           </button>
         )}
         <span className="sub" style={{ alignSelf: 'center' }}>
-          {logError ?? 'recipe_id, count'}
+          {logError ?? ''}
+        </span>
+        <span className="heatleg" aria-hidden="true">
+          fewer <i /> more
         </span>
       </div>
     </Panel>

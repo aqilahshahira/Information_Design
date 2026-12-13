@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Dataset, UiState } from '../types';
+import { availability } from '../lib/availability';
 import { ItemIcon } from './ItemIcon';
 
 interface FilterBarProps {
@@ -23,7 +24,6 @@ export function FilterBar({ ds, ui, onFacility, onLevel, onPickItem, onReset }: 
   return (
     <div className="filters" role="search" aria-label="Filters for every panel">
       <h2>Filters</h2>
-      <div className="sub">Every panel on both pages follows these.</div>
       <label className="fld">
         <b>Crafting facility</b>
         <select value={ui.facility} onChange={(e) => onFacility(Number(e.target.value))}>
@@ -86,9 +86,26 @@ export function FilterBar({ ds, ui, onFacility, onLevel, onPickItem, onReset }: 
             </button>
           </>
         ) : (
-          <div className="sub">Tip: click any bar, heatmap cell, node or line point to link every graph.</div>
+          <ol className="howto">
+            <li>Or click a cell, bar or node in a graph.</li>
+          </ol>
         )}
       </div>
+      {availability(ds, ui)?.missing && ui.item !== null && (
+        <div className="warnline" role="status">
+          <b>{ds.items[ui.item].en}</b> is not available at {availability(ds, ui)!.filter}.
+          <button
+            type="button"
+            className="chip"
+            onClick={() => {
+              onFacility(-1);
+              onLevel(0);
+            }}
+          >
+            Show all facilities
+          </button>
+        </div>
+      )}
       <button type="button" className="chip" onClick={onReset}>
         Reset filters
       </button>

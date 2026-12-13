@@ -221,17 +221,23 @@ export interface UsageNode {
 }
 
 const consumersCache = new WeakMap<Dataset, Map<number, number[]>>();
-/** item -> items whose easiest route uses it directly as an ingredient */
+/** item -> items made from it directly in any crafting recipe (repair and enhance recipes are skipped) */
 function consumers(ds: Dataset): Map<number, number[]> {
   let m = consumersCache.get(ds);
   if (m) return m;
   m = new Map();
-  for (const [item, ri] of ds.bestRecipe) {
-    if (ds.base.has(item)) continue;
-    for (const [k] of ds.recipes[ri].inputs) {
-      const list = m.get(k);
-      if (list) list.push(item);
-      else m.set(k, [item]);
+  const has = new Set<string>();
+  for (const r of ds.recipes) {
+    if (r.id.startsWith('repair_') || r.id.startsWith('enhance_')) continue;
+    for (const o of r.outputs) {
+      if (ds.base.has(o)) continue;
+      for (const [k] of r.inputs) {
+        if (k === o || has.has(`${k}|${o}`)) continue;
+        has.add(`${k}|${o}`);
+        const list = m.get(k);
+        if (list) list.push(o);
+        else m.set(k, [o]);
+      }
     }
   }
   consumersCache.set(ds, m);
@@ -239,7 +245,7 @@ function consumers(ds: Dataset): Map<number, number[]> {
 }
 
 /**
- * Everything built from `ingredient` along easiest routes, as a tree (each item hangs under the first,
+ * Everything built from `ingredient` through any recipe, as a tree (each item hangs under the first,
  * shortest path that reaches it). Keeps only branches that end in equipment from `equipment`.
  */
 export function usageTree(ingredient: number, ds: Dataset, equipment: Set<number>): UsageNode {

@@ -2,17 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PathNode } from '../lib/path';
 import { PALETTE } from '../constants';
 import { equipmentInScope, equipmentRoutes } from '../lib/equipment';
+import { filterRecipes, involvesItem } from '../lib/select';
 import { TYPE_EQUIPMENT } from '../constants';
 import { layoutTree, layoutUsage, pathTo, pathToMatches, trimUsage, usageTree, usedBy } from '../lib/path';
 import type { Dataset, UiState } from '../types';
 import { DependencyTreeSvg } from './charts/DependencyTreeSvg';
 import { UsageTreeSvg } from './charts/UsageTreeSvg';
 import { Panel } from './Panel';
+import { Unavailable } from './Unavailable';
+import { availability } from '../lib/availability';
 
 interface Props {
   ds: Dataset;
   ui: UiState;
   onItem: (item: number) => void;
+  onShowAll?: () => void;
 }
 
 
@@ -24,7 +28,7 @@ function capRoot<T extends { children: T[] }>(n: T, max: number | null): T {
   return max !== null && n.children.length > max ? { ...n, children: n.children.slice(0, max) } : n;
 }
 
-export function EquipmentPanels({ ds, ui, onItem }: Props) {
+export function EquipmentPanels({ ds, ui, onItem, onShowAll }: Props) {
   const [focus, setFocus] = useState(true);
   const [inspect, setInspect] = useState<number | null>(null);
   const [open, setOpen] = useState<Set<number>>(new Set());
@@ -39,15 +43,20 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
   const equipment = useMemo(() => equipmentInScope(ds, ui), [ds, ui.facility, ui.level, ui.item]);
   /** an ingredient (not equipment) is selected: show everything that uses it */
   const usageMode = ui.item !== null && ds.items[ui.item].type !== TYPE_EQUIPMENT && inspect === null;
+  /** the selected equipment has a route, but none of its crafting steps match the facility/level filter */
+  const outsideFilter =
+    inspect === null && ui.item !== null && routes.has(ui.item) && !equipment.includes(ui.item) && (ui.facility >= 0 || ui.level > 0);
   const target =
     inspect !== null && equipment.includes(inspect)
       ? inspect
-      : ui.item !== null && equipment.includes(ui.item)
+      : ui.item !== null && (equipment.includes(ui.item) || outsideFilter)
         ? ui.item
         : (equipment[0] ?? null);
+  /** equipment that match the facility/level filter (the selected ingredient need not be on its easiest route) */
+  const usageScope = useMemo(() => new Set(equipmentInScope(ds, { ...ui, item: null })), [ds, ui.facility, ui.level]);
   const usage = useMemo(
-    () => (usageMode && ui.item !== null ? usageTree(ui.item, ds, new Set(equipment)) : null),
-    [usageMode, ui.item, ds, equipment],
+    () => (usageMode && ui.item !== null ? usageTree(ui.item, ds, usageScope) : null),
+    [usageMode, ui.item, ds, usageScope],
   );
   const usageView = useMemo(() => (usage ? capRoot(trimUsage(usage, open, showAll ? null : 5), showAll ? null : 8) : null), [usage, open, showAll]);
   const usageLayout = useMemo(() => (usageView ? layoutUsage(usageView) : null), [usageView]);
@@ -63,13 +72,13 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
   /** crafts on this route that match the facility/level filter, with the nodes above them */
   const fm = useMemo(
     () =>
-      tree && filterOn
+      tree && filterOn && !outsideFilter
         ? pathToMatches(
             tree.root,
             (n) => n.facility !== undefined && (ui.facility < 0 || n.facility === ui.facility) && (ui.level === 0 || n.level === ui.level),
           )
         : null,
-    [tree, filterOn, ui.facility, ui.level],
+    [tree, filterOn, outsideFilter, ui.facility, ui.level],
   );
   const hits = useMemo(() => {
     const h = tree ? pathTo(tree.root, ui.item) : new Set<PathNode>();
@@ -87,6 +96,22 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
     box.scrollTo({ left: Math.max(0, r.left - b.left + box.scrollLeft - 120), top: Math.max(0, r.top - b.top + box.scrollTop - b.height / 2 + 20) });
   }, [target, ui.item, focus]);
   const name = (i: number) => ds.items[i].en;
+  const filterText = [ui.facility >= 0 ? ds.facilities[ui.facility].name : '', ui.level ? `L${ui.level}` : ''].filter(Boolean).join(' ') || 'the current filter';
+  /** equipment that use the selected ingredient anywhere, ignoring the facility and level filter */
+  const elsewhere = useMemo(
+    () => (usageMode && ui.item !== null && usage && !usage.count ? usageTree(ui.item, ds, new Set(all)).count : 0),
+    [usageMode, ui.item, usage, ds, all],
+  );
+  /** non-equipment items made directly from the selected ingredient (any facility) */
+  const madeInto = useMemo(() => {
+    if (!usageMode || ui.item === null) return [] as number[];
+    const out = new Set<number>();
+    for (const r of ds.recipes) {
+      if (r.id.startsWith('repair_') || r.id.startsWith('enhance_')) continue;
+      if (r.inputs.some(([k]) => k === ui.item)) r.outputs.forEach((o) => o !== ui.item && out.add(o));
+    }
+    return [...out];
+  }, [usageMode, ui.item, ds]);
   const filters = [
     ui.facility >= 0 ? ds.facilities[ui.facility].name : null,
     ui.level ? `L${ui.level}` : null,
@@ -144,7 +169,30 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
             </div>
           </>
         ) : (
-          <div className="sub">No equipment uses {name(ui.item)} with the current facility and level.</div>
+          <>
+            <Unavailable ds={ds} ui={ui} className="empty warn" />
+            {!availability(ds, ui)?.missing && (
+              <div className="empty warn" role="status">
+                No equipment is built from <b>{name(ui.item)}</b> at <b>{filterText}</b>.{' '}
+                {madeInto.length > 0 && (
+                  <>
+                    It is used to make other items, such as {madeInto.slice(0, 3).map((i) => name(i)).join(', ')}
+                    {madeInto.length > 3 ? ` and ${madeInto.length - 3} more` : ''} (see the link graph).{' '}
+                  </>
+                )}
+                {elsewhere > 0
+                  ? `${elsewhere} equipment use it at other facilities or levels. `
+                  : madeInto.length > 0
+                    ? 'No equipment is made from it at any facility. '
+                    : 'It is not used in any recipe. '}
+                {elsewhere > 0 && onShowAll && (
+                  <button type="button" className="chip" onClick={onShowAll}>
+                    Show all facilities
+                  </button>
+                )}
+              </div>
+            )}
+          </>
         )}
       </Panel>
     );
@@ -162,6 +210,35 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
               <button type="button" className="chip" style={{ marginBottom: 6 }} onClick={() => setInspect(null)}>
                 ← All equipment using {name(ui.item)}
               </button>
+            )}
+            {outsideFilter && ui.item !== null && (
+              <div className="empty warn" role="status">
+                {(() => {
+                  const here = filterRecipes(ds.recipes.filter((r) => involvesItem(r, ui.item)), ui);
+                  const kinds = [...new Set(here.map((r) => r.id.split('_')[0]))];
+                  const loops = here.length > 0 && kinds.every((k) => k === 'repair' || k === 'enhance');
+                  const at = [ui.facility >= 0 ? ds.facilities[ui.facility].name : '', ui.level ? `L${ui.level}` : ''].filter(Boolean).join(' ');
+                  const route = [...tree.stages]
+                    .map((s) => `${ds.facilities[Math.floor(s / 10)].name} L${s % 10}`)
+                    .join(', ');
+                  return (
+                    <>
+                      <b>{name(ui.item)}</b> is not crafted at <b>{at}</b>.{' '}
+                      {loops
+                        ? `There it only has ${kinds.join(' / ')} recipes, which return the same item, so they are not steps on its crafting route. `
+                        : here.length === 0
+                          ? 'It has no recipe there. '
+                          : 'None of its crafting steps are there. '}
+                      Its route runs through: {route}.{' '}
+                      {onShowAll && (
+                        <button type="button" className="chip" onClick={onShowAll}>
+                          Show all facilities
+                        </button>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
             )}
             {scope}
             <p className="sumline">
@@ -197,7 +274,7 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
               ))}
               <span>
                 <i style={{ background: 'var(--bar)' }} />
-                Start (dashed)
+                Start
               </span>
               <span>
                 <i style={{ background: 'var(--acc)' }} />
@@ -205,12 +282,12 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
               </span>
               <span>
                 <i style={{ background: 'var(--blue)' }} />
-                Route to selected item
+                Selected route
               </span>
               {fm && (
                 <span>
                   <i style={{ background: 'var(--org-c)' }} />
-                  Matches facility / level filter
+                  Matches filter
                 </span>
               )}
             </div>
@@ -227,7 +304,27 @@ export function EquipmentPanels({ ds, ui, onItem }: Props) {
             </div>
           </>
         ) : (
-          <div className="sub">Choose equipment on the left to see its tree.</div>
+          <div className="empty warn" role="status">
+            {equipment.length === 0 ? (
+              <>
+                No equipment has a crafting step at <b>{filterText}</b>
+                {ui.item !== null && (
+                  <>
+                    {' '}
+                    that involves <b>{name(ui.item)}</b>
+                  </>
+                )}
+                . Repair and enhance recipes do not count as crafting steps.{' '}
+                {onShowAll && (
+                  <button type="button" className="chip" onClick={onShowAll}>
+                    Show all facilities
+                  </button>
+                )}
+              </>
+            ) : (
+              'Choose equipment to see its dependency tree.'
+            )}
+          </div>
         )}
       </Panel>
     </>

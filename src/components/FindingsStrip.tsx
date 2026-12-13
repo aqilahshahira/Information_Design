@@ -10,7 +10,7 @@ export function FindingsStrip({ ds, ix, ui }: { ds: Dataset; ix: Indexes; ui: Ui
       <ul>
         {f.map((x) => (
           <li key={x.tag}>
-            <b>{x.tag}</b>
+            <b title={x.tag}>{({ Gap: 'Unused', Gate: 'Unlock', Depth: 'Chain' } as Record<string, string>)[x.tag] ?? x.tag}</b>
             <span>
               {x.text}
               <em>{x.so}</em>

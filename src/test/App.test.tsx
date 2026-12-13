@@ -38,7 +38,7 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Select item'), { target: { value: 'Iron Ingot' } });
     fireEvent.click(screen.getAllByRole('button', { name: /Iron Ingot/ })[0]);
     expect(screen.getByText('Linked selection')).toBeInTheDocument();
-    expect(within(document.getElementById('pC')!).getByText('Iron Ingot')).toBeInTheDocument();
+    expect(within(document.getElementById('pC')!).getAllByText('Iron Ingot').length).toBeGreaterThan(0);
   });
 
   it('switches the ranking measure', async () => {
@@ -62,6 +62,6 @@ describe('App', () => {
     const tree = within(document.getElementById('pD')!).getByRole('img', { name: /Dependency tree of/ });
     fireEvent.click(within(tree).getAllByRole('button')[1]);
     expect(screen.getByText('Linked selection')).toBeInTheDocument();
-    expect(within(document.getElementById('pC')!).getByText(/Selected item:/)).toBeInTheDocument();
+    expect(within(document.getElementById('pC')!).getByRole('heading', { name: /link to/ })).toBeInTheDocument();
   });
 });

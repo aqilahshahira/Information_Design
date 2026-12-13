@@ -30,7 +30,7 @@ export function DependencyTreeSvg({ ds, layout, label, selected, filter, onSelec
       viewBox={`${-PAD} ${-PAD} ${layout.width + PAD * 2} ${layout.height + PAD * 2}`}
       role="img"
       aria-label={label}
-      style={{ display: 'block' }}
+      style={{ display: 'block', maxWidth: fit ? (layout.width + PAD * 2) * SCALE * 1.4 : undefined }}
     >
       {layout.links.map((l, i) => {
         const x1 = l.from.x + nodeW;
@@ -96,7 +96,7 @@ export function DependencyTreeSvg({ ds, layout, label, selected, filter, onSelec
               {clip(item.en, 14)}
             </text>
             <text x={44} y={31} style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 11 }}>
-              {clip(sub, 25)}
+              {clip(sub, 19)}
             </text>
             <text x={nodeW - 8} y={17} textAnchor="end" style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 12 }}>
               ×{node.qty}

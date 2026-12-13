@@ -56,10 +56,20 @@ describe('dependency tree', () => {
 });
 
 describe('usage tree', () => {
-  it('lists exactly the equipment whose route uses the ingredient', () => {
+  it('lists exactly the equipment reachable from the ingredient through any recipe', () => {
     const eq = complexEquipment(ds, ds.recipes);
     const goldIngot = ds.items.findIndex((i) => i.en === 'Gold Ingot');
-    const expected = eq.filter((k) => dependencyTree(k, ds).itemSet.has(goldIngot)).length;
+    const seen = new Set<number>([goldIngot]);
+    const queue = [goldIngot];
+    while (queue.length) {
+      const k = queue.shift()!;
+      for (const r of ds.recipes) {
+        if (r.id.startsWith('repair_') || r.id.startsWith('enhance_')) continue;
+        if (!r.inputs.some(([i]) => i === k)) continue;
+        for (const o of r.outputs) if (!seen.has(o) && !ds.base.has(o)) (seen.add(o), queue.push(o));
+      }
+    }
+    const expected = eq.filter((k) => seen.has(k)).length;
     expect(expected).toBeGreaterThan(0);
     expect(usageTree(goldIngot, ds, new Set(eq)).count).toBe(expected);
   });

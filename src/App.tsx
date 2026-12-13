@@ -7,6 +7,8 @@ import { SidebarStats } from './components/SidebarStats';
 import { InsightPanels } from './components/InsightPanels';
 import { EquipmentPanels } from './components/EquipmentPanel';
 import { FilterBar } from './components/FilterBar';
+import { Glossary } from './components/Glossary';
+import { Tour } from './components/Tour';
 import { IngredientPanel } from './components/IngredientPanel';
 import { decodeHash, encodeHash } from './lib/urlState';
 import { computeDecisions } from './lib/decisions';
@@ -42,6 +44,8 @@ export function App() {
   const [page, setPage] = useState<'dash' | 'review'>('dash');
   const [ready, setReady] = useState(false);
   const patch = useCallback((p: Partial<UiState>) => setUi((s) => ({ ...s, ...p })), []);
+  const [tour, setTour] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     loadDataset()
@@ -57,6 +61,28 @@ export function App() {
     const h = encodeHash(ui);
     if (h !== window.location.hash) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${h}`);
   }, [ready, ui.facility, ui.level, ui.item]);
+  /** first visit only, and never on a shared link */
+  useEffect(() => {
+    if (!ready || window.location.hash.length > 1) return;
+    try {
+      if (!window.localStorage.getItem('akkadia-tour-seen')) setTour(true);
+    } catch {
+      /* storage can be blocked: skip the automatic tour */
+    }
+  }, [ready]);
+  const closeTour = () => {
+    setTour(false);
+    try {
+      window.localStorage.setItem('akkadia-tour-seen', '1');
+    } catch {
+      /* ignore */
+    }
+  };
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 60);
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   const decisions = useMemo(
     () => (data ? computeDecisions(data.ds, data.ix, { facility: ui.facility, level: ui.level, item: ui.item }) : null),
     [data, ui.facility, ui.level, ui.item],
@@ -114,6 +140,7 @@ export function App() {
           onPickItem={(item) => patch({ item })}
           onReset={() => patch({ facility: -1, level: 0, item: null, showUnused: false })}
         />
+        <Glossary onTour={() => setTour(true)} />
       </aside>
 
       {page === 'dash' ? (
@@ -126,6 +153,7 @@ export function App() {
               setUi((s) => (s.facility === facility && s.level === level ? { ...s, facility: -1, level: 0 } : { ...s, facility, level }))
             }
             onCraftLog={(craftLog) => patch({ craftLog })}
+            onItem={(item) => patch({ item })}
           />
           <IngredientPanel
             ds={ds}
@@ -140,10 +168,11 @@ export function App() {
             onLimit={(networkLimit) => patch({ networkLimit })}
             onItem={(item) => patch({ item })}
           />
-          <EquipmentPanels ds={ds} ui={ui} onItem={(item) => patch({ item })} />
+          <EquipmentPanels ds={ds} ui={ui} onItem={(item) => patch({ item })} onShowAll={() => patch({ facility: -1, level: 0 })} />
           <InsightPanels
             ds={ds}
             ui={ui}
+            onItem={(item) => patch({ item })}
             onCell={(facility, level) =>
               setUi((s) => (s.facility === facility && s.level === level ? { ...s, facility: -1, level: 0 } : { ...s, facility, level }))
             }
@@ -174,6 +203,12 @@ export function App() {
             }}
           />
         </main>
+      )}
+      {tour && <Tour onClose={closeTour} />}
+      {page === 'dash' && !scrolled && !tour && (
+        <button type="button" className="scrollcue" onClick={() => window.scrollBy({ top: 500, behavior: 'smooth' })}>
+          ↓ Crafting tree
+        </button>
       )}
     </div>
   );

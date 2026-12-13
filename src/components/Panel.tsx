@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 interface PanelProps {
   id: string;
@@ -11,11 +11,29 @@ interface PanelProps {
 }
 
 export function Panel({ id, tag, title, why, children }: PanelProps) {
+  const [open, setOpen] = useState(false);
   return (
     <section id={id} className="card">
       <div className="ph">
         {tag && <span className="qb">{tag}</span>}
         <h2 title={why}>{title}</h2>
+        <button
+          type="button"
+          className="info"
+          aria-expanded={open}
+          aria-label={`How to read: ${title}`}
+          onClick={() => setOpen((o) => !o)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+        >
+          i
+        </button>
+        {open && (
+          <div className="pop" role="note">
+            <b>How to read this</b>
+            {why}
+          </div>
+        )}
       </div>
       <div className="why" title={why}>{why}</div>
       {children}

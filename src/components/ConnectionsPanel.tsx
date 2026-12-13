@@ -5,6 +5,8 @@ import { filterRecipes, ingredientCounts, topN } from '../lib/select';
 import type { Dataset, UiState } from '../types';
 import { NetworkSvg } from './charts/NetworkSvg';
 import { Panel } from './Panel';
+import { Unavailable } from './Unavailable';
+import { availability } from '../lib/availability';
 
 interface Props {
   ds: Dataset;
@@ -18,7 +20,10 @@ export function ConnectionsPanel({ ds, ui, onLimit, onItem }: Props) {
   const recipes = useMemo(() => filterRecipes(ds.recipes, ui), [ds, ui.facility, ui.level]);
   const fallback = useMemo(() => topN(ingredientCounts(recipes), 1)[0]?.[0] ?? null, [recipes]);
   const target = ui.item ?? fallback;
-  const net = useMemo(() => (target === null ? null : buildNetwork(target, recipes)), [target, recipes]);
+  const [withMaint, setWithMaint] = useState(false);
+  const onlyMaint = useMemo(() => target !== null && !withMaint && (() => { const a = buildNetwork(target, recipes, true); return a.inflow.length + a.outflow.length > 0; })(), [target, recipes, withMaint]);
+  const where = [ui.facility >= 0 ? ds.facilities[ui.facility].name : '', ui.level ? `L${ui.level}` : ''].filter(Boolean).join(' ');
+  const net = useMemo(() => (target === null ? null : buildNetwork(target, recipes, withMaint)), [target, recipes, withMaint]);
   const [z, setZ] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const box = useRef<HTMLDivElement>(null);
@@ -44,14 +49,12 @@ export function ConnectionsPanel({ ds, ui, onLimit, onItem }: Props) {
     <Panel
       id="pC"
       title={target !== null ? `What does ${ds.items[target].en} link to?` : 'What links to the selected item?'}
-      why="The network shows one item in detail: what it is made from on the left, what it is used in on the right. Press any node to select it."
+      why="Direct neighbours of one item: what it is made from (left) and what it is used to make (right). The tree below shows the full chain. Repair and enhance recipes are hidden by default because they return the same item."
     >
       {net ? (
         <>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '2px 0 4px' }}>
-            <span className="sub">
-              Selected item: <b style={{ color: 'var(--ink)' }}>{target !== null ? ds.items[target].en : '-'}</b>
-            </span>
+            <span />
             <span className="zoom" style={{ marginLeft: 'auto', display: 'inline-flex', gap: 4 }}>
               <button type="button" aria-label="Zoom out" onClick={() => setZ((v) => clamp(v / 1.25))}>−</button>
               <button type="button" aria-label="Reset zoom" onClick={reset}>{Math.round(z * 100)}%</button>
@@ -92,13 +95,31 @@ export function ConnectionsPanel({ ds, ui, onLimit, onItem }: Props) {
             }}
           >
             <div style={{ width: '100%', height: '100%', transform: `translate(${pan.x}px, ${pan.y}px) scale(${z})`, transformOrigin: 'center center' }}>
-              <NetworkSvg ds={ds} net={net} limit={ui.networkLimit} onSelect={onItem} />
+              {net.inflow.length + net.outflow.length === 0 ? (
+                <>
+                  <Unavailable ds={ds} ui={ui} />
+                  {!availability(ds, ui)?.missing && target !== null && (
+                    <div className="empty warn" role="status">
+                      {where ? <>At <b>{where}</b>, </> : ''}<b>{ds.items[target].en}</b>{onlyMaint ? ' only has repair and enhance recipes, which give back the same item, so it has no crafting links. ' : ' is not linked to any recipe. '}
+                      {onlyMaint && (
+                        <button type="button" className="chip" onClick={() => setWithMaint(true)}>
+                          Show them
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <NetworkSvg ds={ds} net={net} limit={ui.networkLimit} onSelect={onItem} />
+              )}
             </div>
           </div>
           <div className="sub nets">
-            Used as ingredient in {net.asIngredient} recipes · produced by {net.asProduct} recipes · hidden links: {hidden[0]} left,{' '}
-            {hidden[1]} right (raise “Items shown” to see more)
+            Number = linking recipes{hidden[0] + hidden[1] > 0 && ` · ${hidden[0] + hidden[1]} hidden`}
           </div>
+          <label className="sub nets" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input type="checkbox" checked={withMaint} onChange={(e) => setWithMaint(e.target.checked)} /> Include repair & enhance
+          </label>
         </>
       ) : (
         <div className="sub">No recipes match.</div>

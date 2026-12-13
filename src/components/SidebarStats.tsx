@@ -11,16 +11,20 @@ export function SidebarStats({ ds, ix, ui }: { ds: Dataset; ix: Indexes; ui: UiS
     );
     return { designed: cur.length, used: cur.filter((r) => isUsed(r, ui.craftLog, ix)).length };
   }, [ds, ix, ui.facility, ui.level, ui.item, ui.craftLog]);
-  const labels = ui.craftLog ? ['Crafted', 'Never crafted'] : ['Feeds another recipe', 'Dead end'];
-  const rows: [string, string][] = [
-    ['Designed', designed.toLocaleString()],
-    [labels[0], `${used.toLocaleString()} (${designed ? Math.round((used / designed) * 100) : 0}%)`],
-    [labels[1], (designed - used).toLocaleString()],
+  const labels = ui.craftLog ? ['Crafted', 'Never crafted'] : ['Used by other recipes', 'Unused by other recipes'];
+  const rows: [string, string, string][] = [
+    ['Recipes', designed.toLocaleString(), 'Recipes that match the current filters.'],
+    [
+      labels[0],
+      `${used.toLocaleString()} (${designed ? Math.round((used / designed) * 100) : 0}%)`,
+      ui.craftLog ? 'Recipes that appear in the loaded craft log.' : 'Recipes whose output is an ingredient of another recipe.',
+    ],
+    [labels[1], (designed - used).toLocaleString(), ui.craftLog ? 'Recipes missing from the craft log.' : 'Recipes whose output no other recipe uses.'],
   ];
   return (
     <dl className="sidestats" aria-label="Recipe counts for the current filters">
-      {rows.map(([k, v]) => (
-        <div key={k}>
+      {rows.map(([k, v, hint]) => (
+        <div key={k} title={hint}>
           <dt>{k}</dt>
           <dd>{v}</dd>
         </div>

@@ -40,3 +40,23 @@ describe('computeFindings', () => {
     expect(f.map((x) => x.tag)).toEqual(['Gap', 'Gate', 'Depth']);
   });
 });
+
+import { availability } from '../lib/availability';
+
+describe('availability', () => {
+  const ds = parseDataset(JSON.parse(readFileSync('public/data/akkadia.json', 'utf8')) as RawDataset);
+  it('is null without a selected item', () => {
+    expect(availability(ds, { facility: 2, level: 3, item: null })).toBeNull();
+  });
+  it('says where an item exists when the filter hides it', () => {
+    const item = ds.items.findIndex((i) => i.en === 'Stem Warped');
+    const a = availability(ds, { facility: 2, level: 3, item })!;
+    expect(a.missing).toBe(true);
+    expect(a.filter).toBe('Enhancement Table L3');
+    expect(a.where.length).toBeGreaterThan(0);
+  });
+  it('is not missing when no facility is filtered', () => {
+    const item = ds.items.findIndex((i) => i.en === 'Iron Ingot');
+    expect(availability(ds, { facility: -1, level: 0, item })!.missing).toBe(false);
+  });
+});

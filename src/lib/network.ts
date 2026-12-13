@@ -14,12 +14,16 @@ export interface NetworkData {
 
 const sortDesc = (m: Map<number, number>) => [...m].sort((a, b) => b[1] - a[1]);
 
-export function buildNetwork(target: number, recipes: Recipe[]): NetworkData {
+/** Repair and enhance recipes give back the same item, so they are not real crafting ingredients. */
+export const isMaintenance = (r: Recipe) => /^(repair|enhance)_/.test(r.id);
+
+export function buildNetwork(target: number, recipes: Recipe[], includeMaintenance = false): NetworkData {
   const inflow = new Map<number, number>();
   const outflow = new Map<number, number>();
   let asIngredient = 0;
   let asProduct = 0;
   for (const r of recipes) {
+    if (!includeMaintenance && isMaintenance(r)) continue;
     const isIn = r.inputs.some(([k]) => k === target);
     const isOut = r.outputs.includes(target);
     if (isOut) {

@@ -29,7 +29,7 @@ export function computeFindings(ds: Dataset, ix: Indexes, ui: UiState): Finding[
   if (worst.f >= 0)
     out.push({
       tag: 'Gap',
-      text: `${ds.facilities[worst.f].name} L${worst.l} has the most dead-end recipes: ${worst.n.toLocaleString()} of ${worst.all.toLocaleString()} (${pct(worst.n, worst.all)}%)${item ? ` involving ${item}` : ''}.`,
+      text: `${ds.facilities[worst.f].name} L${worst.l} has the most unused recipes: ${worst.n.toLocaleString()} of ${worst.all.toLocaleString()} (${pct(worst.n, worst.all)}%)${item ? ` involving ${item}` : ''}.`,
       so: 'Check whether these outputs are meant as end products or need a use in later recipes.',
     });
   else out.push({ tag: 'Gap', text: 'No recipes match the current filters.', so: 'Loosen a filter to see results.' });
