@@ -1,4 +1,4 @@
-import { filterRecipes, involvesItem, isUsed } from './select';
+import { filterRecipes, involvesItem, isCraft, isUsed } from './select';
 import type { Dataset, Indexes, UiState } from '../types';
 
 export interface Finding {
@@ -19,7 +19,7 @@ export function computeFindings(ds: Dataset, ix: Indexes, ui: UiState): Finding[
 
   // 1. Where the designed content goes unused.
   const dead = ds.facilities.map(() => [0, 0, 0, 0, 0].map(() => [0, 0]));
-  for (const r of scoped) dead[r.facility][r.level - 1][isUsed(r, ui.craftLog, ix) ? 0 : 1]++;
+  for (const r of scoped) if (isCraft(r)) dead[r.facility][r.level - 1][isUsed(r, ui.craftLog, ix) ? 0 : 1]++;
   let worst = { f: -1, l: 0, n: 0, all: 0 };
   dead.forEach((row, f) =>
     row.forEach((c, l) => {
@@ -29,8 +29,8 @@ export function computeFindings(ds: Dataset, ix: Indexes, ui: UiState): Finding[
   if (worst.f >= 0)
     out.push({
       tag: 'Gap',
-      text: `${ds.facilities[worst.f].name} L${worst.l} has the most unused recipes: ${worst.n.toLocaleString()} of ${worst.all.toLocaleString()} (${pct(worst.n, worst.all)}%)${item ? ` involving ${item}` : ''}.`,
-      so: 'Check whether these outputs are meant as end products or need a use in later recipes.',
+      text: `${ds.facilities[worst.f].name} L${worst.l} has the most unused crafting recipes: ${worst.n.toLocaleString()} of ${worst.all.toLocaleString()} (${pct(worst.n, worst.all)}%)${item ? ` involving ${item}` : ''}.`,
+      so: 'Repair and enhance recipes are counted separately. Check whether these outputs are meant as end products or need a use in later recipes.',
     });
   else out.push({ tag: 'Gap', text: 'No recipes match the current filters.', so: 'Loosen a filter to see results.' });
 

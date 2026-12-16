@@ -17,7 +17,8 @@ interface Props {
 /** Q2 · Q3: which ingredients matter most — one ranking with a switchable measure. */
 export function IngredientPanel({ ds, ui, onMeasure, onItem, onShowUnused }: Props) {
   const { top, spectrum, seen, values } = useMemo(() => {
-    const cur = filterRecipes(ds.recipes, ui);
+    const all = filterRecipes(ds.recipes, ui);
+    const cur = all;
     const counts = ingredientCounts(cur);
     const seen = new Set<number>();
     for (const r of cur) {
@@ -44,8 +45,8 @@ export function IngredientPanel({ ds, ui, onMeasure, onItem, onShowUnused }: Pro
   return (
     <Panel
       id="pB"
-      title={ui.item !== null ? `How does ${ds.items[ui.item].en} rank among ingredients?` : 'Which ingredients matter most?'}
-      why="“Used by many recipes” and “linked to many items” answer the same question, so there is one list and a switch for the measure."
+      title={ui.item !== null ? `Ingredient importance ranking: ${ds.items[ui.item].en}` : 'Ingredient importance ranking'}
+      why="The longer the bar, the more recipes use that item. Click a bar to select the item."
     >
       <div style={{ display: 'flex', height: 22, borderRadius: 4, overflow: 'hidden' }}>
         {spectrum.map((c, i) => (
@@ -69,9 +70,12 @@ export function IngredientPanel({ ds, ui, onMeasure, onItem, onShowUnused }: Pro
           <b>{ds.unused.length} items appear in no recipe at all</b>
         </summary>
         <div className="sub">{unusedByType.map((g) => `${g.name} ${g.items.length}`).join(' · ')}</div>
+        <div className="sub" style={{ marginTop: 4 }}>
+          Some of these are environment or system items, such as Air, Water or Bedrock, that are not meant to be crafted. Treat the list as candidates to check, not as proven waste.
+        </div>
         {unusedByType.map((g) => (
           <div key={g.name} style={{ marginTop: 4 }}>
-            <b style={{ fontSize: 12 }}>{g.name}</b>
+            <b style={{ fontSize: 'var(--t-cap)' }}>{g.name}</b>
             <div className="sub">
               {g.items.slice(0, 30).map((x) => x.en).join(', ')}
               {g.items.length > 30 ? ` and ${g.items.length - 30} more` : ''}

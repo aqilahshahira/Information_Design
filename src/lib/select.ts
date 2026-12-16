@@ -1,4 +1,8 @@
 import type { Indexes, Recipe, UiState } from '../types';
+import { isMaintenance } from './network';
+
+/** A recipe that makes something new (not a repair or an enhancement of an existing item). */
+export const isCraft = (r: Recipe) => !isMaintenance(r);
 
 export interface FilterOptions {
   ignoreFacility?: boolean;
@@ -43,11 +47,12 @@ export function topN(m: Map<number, number>, n: number): [number, number][] {
 
 /**
  * With a craft log, "used" means crafted at least once.
- * Without one it is a structural stand-in: the recipe's output feeds another recipe.
+ * Without one it is a structural stand-in: the recipe's output feeds another crafting recipe.
+ * Repair and enhance recipes are never counted as a use, so they cannot make an item look used.
  */
 export function isUsed(r: Recipe, craftLog: UiState['craftLog'], ix: Indexes): boolean {
   if (craftLog) return (craftLog[r.idx] ?? 0) > 0;
-  return r.outputs.some((o) => ix.products[o].size > 0);
+  return r.outputs.some((o) => ix.craftProducts[o].size > 0);
 }
 
 export function parseCraftLog(

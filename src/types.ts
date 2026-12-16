@@ -51,7 +51,10 @@ export interface Facility {
 export interface Dataset {
   facilities: Facility[];
   items: Item[];
+  /** the recipes the panels analyse: repair and enhance recipes are left out unless the user includes them */
   recipes: Recipe[];
+  /** every recipe, in file order (recipe indexes, craft logs and routes point into this list) */
+  all: Recipe[];
   unused: { ko: string; en: string; type: number }[];
   /** craftable item -> [steps on the easiest route, distinct starting materials (raw + base)] */
   depth: Map<number, [steps: number, startingMaterials: number]>;
@@ -77,6 +80,8 @@ export interface Indexes {
   level5Uses: number[];
   /** distinct other items each item feeds into */
   products: Set<number>[];
+  /** the same, counting crafting recipes only (repair and enhance recipes never make an item "used") */
+  craftProducts: Set<number>[];
   /** distinct ingredient → product links */
   edges: number;
   progression: FacilityProgress[];
@@ -97,4 +102,6 @@ export interface UiState {
   measure: Measure;
   view: ConnectionView;
   showUnused: boolean;
+  /** include repair and enhance recipes in every panel (off by default: they return the same item) */
+  maint: boolean;
 }

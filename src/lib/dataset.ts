@@ -1,27 +1,38 @@
 import type { Dataset, Indexes, RawDataset, Recipe } from '../types';
+import { isMaintenance } from './network';
 
 export function parseDataset(raw: RawDataset): Dataset {
+  const recipes = raw.r.map(
+    (r, idx): Recipe => ({
+      idx,
+      facility: r[0],
+      level: r[1],
+      inputs: r[3],
+      outputs: r[4],
+      xp: r[5],
+      qty: r[6],
+      id: r[7],
+    }),
+  );
   return {
     facilities: raw.f.map(([key, name]) => ({ key, name })),
     items: raw.it.map(([ko, en, icon, type]) => ({ ko, en, icon, type })),
-    recipes: raw.r.map(
-      (r, idx): Recipe => ({
-        idx,
-        facility: r[0],
-        level: r[1],
-        inputs: r[3],
-        outputs: r[4],
-        xp: r[5],
-        qty: r[6],
-        id: r[7],
-      }),
-    ),
+    recipes,
+    all: recipes,
     unused: raw.un.map(([ko, en, type]) => ({ ko, en, type })),
     depth: new Map(Object.entries(raw.dp).map(([k, v]) => [Number(k), [v[0], v[1]]])),
     bestRecipe: new Map(Object.entries(raw.dp).map(([k, v]) => [Number(k), v[2]])),
     base: new Set(raw.bs),
     thresholds: raw.th,
   };
+}
+
+/**
+ * The view every panel reads. Repair and enhance recipes give back the item they take, so by default they are
+ * left out: otherwise they dominate the counts (half of all recipes) and make end-game equipment look "unused".
+ */
+export function scopeDataset(ds: Dataset, includeMaintenance: boolean): Dataset {
+  return includeMaintenance ? { ...ds, recipes: ds.all } : { ...ds, recipes: ds.all.filter((r) => !isMaintenance(r)) };
 }
 
 export async function loadDataset(): Promise<Dataset> {
@@ -36,16 +47,22 @@ export function buildIndexes(ds: Dataset): Indexes {
   const uses = new Array<number>(n).fill(0);
   const level5Uses = new Array<number>(n).fill(0);
   const products = Array.from({ length: n }, () => new Set<number>());
+  const craftProducts = Array.from({ length: n }, () => new Set<number>());
   for (const r of ds.recipes) {
+    const craft = !isMaintenance(r);
     for (const [k] of r.inputs) {
       uses[k]++;
       if (r.level === 5) level5Uses[k]++;
-      for (const o of r.outputs) if (o !== k) products[k].add(o);
+      for (const o of r.outputs)
+        if (o !== k) {
+          products[k].add(o);
+          if (craft) craftProducts[k].add(o);
+        }
     }
   }
   const edges = products.reduce((a, s) => a + s.size, 0);
   const progression = ds.facilities.map((_, fi) => {
-    const rr = ds.recipes.filter((r) => r.facility === fi);
+    const rr = ds.recipes.filter((r) => r.facility === fi && !isMaintenance(r));
     const counts = [0, 0, 0, 0, 0];
     rr.forEach((r) => counts[r.level - 1]++);
     let running = 0;
@@ -61,5 +78,5 @@ export function buildIndexes(ds: Dataset): Indexes {
     });
     return { counts, unlockedPct, craftsToNext };
   });
-  return { uses, level5Uses, products, edges, progression };
+  return { uses, level5Uses, products, craftProducts, edges, progression };
 }

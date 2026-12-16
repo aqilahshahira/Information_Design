@@ -53,7 +53,7 @@ describe('App', () => {
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: /Insights/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Show path' }));
-    expect(screen.getByText(/Dependency tree:/)).toBeInTheDocument();
+    expect(screen.getByText(/Crafting dependency tree:/)).toBeInTheDocument();
     expect(document.getElementById('pE')).toBeNull();
   });
 
@@ -62,6 +62,6 @@ describe('App', () => {
     const tree = within(document.getElementById('pD')!).getByRole('img', { name: /Dependency tree of/ });
     fireEvent.click(within(tree).getAllByRole('button')[1]);
     expect(screen.getByText('Linked selection')).toBeInTheDocument();
-    expect(within(document.getElementById('pC')!).getByRole('heading', { name: /link to/ })).toBeInTheDocument();
+    expect(within(document.getElementById('pC')!).getByRole('heading', { name: /^Item connection map: / })).toBeInTheDocument();
   });
 });

@@ -45,7 +45,7 @@ export function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="card kpi" style={{ padding: 10 }}>
       <span className="sub">{label}</span>
-      <b style={{ fontSize: 18 }}>{value}</b>
+      <b style={{ fontSize: 'var(--t-title)' }}>{value}</b>
     </div>
   );
 }

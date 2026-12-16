@@ -68,7 +68,7 @@ export function dependencyTree(rootItem: number, ds: Dataset): DependencyTree {
       node.start = 'cut';
       return node;
     }
-    const recipe = ds.recipes[recipeIdx];
+    const recipe = ds.all[recipeIdx];
     node.facility = recipe.facility;
     node.level = recipe.level;
     node.children = recipe.inputs.map(([k, q]) => build(k, q, depth + 1));

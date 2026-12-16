@@ -5,6 +5,7 @@ const TERMS: [string, string][] = [
   ['Level (L1–L5)', 'How far a facility has been upgraded. Higher levels open more recipes.'],
   ['Recipe', 'One way to turn ingredients into an item at a facility and level.'],
   ['Unused recipe', 'A recipe whose result no other recipe uses as an ingredient.'],
+  ['Repair & enhance', 'Recipes that give back the item they take. They are half of all recipes, so they are left out of every graph unless you tick the box in the filters.'],
   ['Crafting steps', 'How many recipes in a row it takes to make an item from raw materials.'],
   ['Raw material', 'An item that is not crafted from anything else.'],
   ['Linked selection', 'The item you picked. Every graph narrows to it.'],

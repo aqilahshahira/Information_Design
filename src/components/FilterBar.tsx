@@ -10,9 +10,12 @@ interface FilterBarProps {
   onLevel: (level: number) => void;
   onPickItem: (item: number | null) => void;
   onReset: () => void;
+  onMaint: (include: boolean) => void;
 }
 
-export function FilterBar({ ds, ui, onFacility, onLevel, onPickItem, onReset }: FilterBarProps) {
+export function FilterBar({ ds, ui, onFacility, onLevel, onPickItem, onReset, onMaint }: FilterBarProps) {
+  const hiddenMaint = ds.all.length - ds.recipes.length;
+  const hasCrafting = ds.facilities.map((_, i) => ds.recipes.some((r) => r.facility === i));
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const matches = q
@@ -31,6 +34,7 @@ export function FilterBar({ ds, ui, onFacility, onLevel, onPickItem, onReset }: 
           {ds.facilities.map((f, i) => (
             <option key={f.key} value={i}>
               {f.name}
+              {!hasCrafting[i] && ds.all.some((r) => r.facility === i) ? ' (repair/enhance only)' : ''}
             </option>
           ))}
         </select>
@@ -45,6 +49,15 @@ export function FilterBar({ ds, ui, onFacility, onLevel, onPickItem, onReset }: 
           ))}
         </div>
       </div>
+      <label className="fld maint" title="Ticked: all recipes are counted. Unticked: only recipes that craft something new." style={{ display: 'flex', flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+        <input type="checkbox" checked={ui.maint} onChange={(e) => onMaint(e.target.checked)} style={{ marginTop: 3 }} />
+        <span>
+          <b>Include repair &amp; enhance</b>
+          <span className="sub" style={{ display: 'block' }}>
+            {ui.maint ? `Counting all ${ds.all.length.toLocaleString()} recipes.` : `Crafting recipes only (${hiddenMaint.toLocaleString()} left out).`}
+          </span>
+        </span>
+      </label>
       <div className="fld" style={{ position: 'relative' }}>
         <label htmlFor="item-search">
           <b>Select item</b>

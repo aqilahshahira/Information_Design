@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { MaintContext } from '../maintContext';
 import { NETWORK_LIMITS } from '../constants';
 import { buildNetwork } from '../lib/network';
 import { filterRecipes, ingredientCounts, topN } from '../lib/select';
@@ -20,10 +21,10 @@ export function ConnectionsPanel({ ds, ui, onLimit, onItem }: Props) {
   const recipes = useMemo(() => filterRecipes(ds.recipes, ui), [ds, ui.facility, ui.level]);
   const fallback = useMemo(() => topN(ingredientCounts(recipes), 1)[0]?.[0] ?? null, [recipes]);
   const target = ui.item ?? fallback;
-  const [withMaint, setWithMaint] = useState(false);
-  const onlyMaint = useMemo(() => target !== null && !withMaint && (() => { const a = buildNetwork(target, recipes, true); return a.inflow.length + a.outflow.length > 0; })(), [target, recipes, withMaint]);
+  const setMaint = useContext(MaintContext);
+  const onlyMaint = useMemo(() => target !== null && !ui.maint && (() => { const a = buildNetwork(target, filterRecipes(ds.all, ui), true); return a.inflow.length + a.outflow.length > 0; })(), [target, ds, ui.facility, ui.level, ui.maint]);
   const where = [ui.facility >= 0 ? ds.facilities[ui.facility].name : '', ui.level ? `L${ui.level}` : ''].filter(Boolean).join(' ');
-  const net = useMemo(() => (target === null ? null : buildNetwork(target, recipes, withMaint)), [target, recipes, withMaint]);
+  const net = useMemo(() => (target === null ? null : buildNetwork(target, recipes, true)), [target, recipes]);
   const [z, setZ] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const box = useRef<HTMLDivElement>(null);
@@ -48,8 +49,8 @@ export function ConnectionsPanel({ ds, ui, onLimit, onItem }: Props) {
   return (
     <Panel
       id="pC"
-      title={target !== null ? `What does ${ds.items[target].en} link to?` : 'What links to the selected item?'}
-      why="Direct neighbours of one item: what it is made from (left) and what it is used to make (right). The tree below shows the full chain. Repair and enhance recipes are hidden by default because they return the same item."
+      title={target !== null ? `Item connection map: ${ds.items[target].en}` : 'Item connection map'}
+      why="Direct neighbours of one item: what it is made from (left) and what it is used to make (right). The tree below shows the full chain. Repair and enhance recipes are left out by default because they return the same item; use the checkbox in the filters to include them."
     >
       {net ? (
         <>
@@ -102,7 +103,7 @@ export function ConnectionsPanel({ ds, ui, onLimit, onItem }: Props) {
                     <div className="empty warn" role="status">
                       {where ? <>At <b>{where}</b>, </> : ''}<b>{ds.items[target].en}</b>{onlyMaint ? ' only has repair and enhance recipes, which give back the same item, so it has no crafting links. ' : ' is not linked to any recipe. '}
                       {onlyMaint && (
-                        <button type="button" className="chip" onClick={() => setWithMaint(true)}>
+                        <button type="button" className="chip" onClick={() => setMaint(true)}>
                           Show them
                         </button>
                       )}
@@ -117,9 +118,6 @@ export function ConnectionsPanel({ ds, ui, onLimit, onItem }: Props) {
           <div className="sub nets">
             Number = linking recipes{hidden[0] + hidden[1] > 0 && ` · ${hidden[0] + hidden[1]} hidden`}
           </div>
-          <label className="sub nets" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <input type="checkbox" checked={withMaint} onChange={(e) => setWithMaint(e.target.checked)} /> Include repair & enhance
-          </label>
         </>
       ) : (
         <div className="sub">No recipes match.</div>

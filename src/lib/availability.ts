@@ -1,5 +1,6 @@
 import type { Dataset, UiState } from '../types';
 import { filterRecipes, involvesItem } from './select';
+import { isMaintenance } from './network';
 
 export interface Availability {
   /** the selected item has no recipe under the current facility and level */
@@ -8,6 +9,8 @@ export interface Availability {
   where: string;
   /** the current filter, e.g. "Enhancement Table L3" */
   filter: string;
+  /** the item is only in repair / enhance recipes, which are currently left out */
+  maintOnly: boolean;
 }
 
 const range = (ls: number[]) => {
@@ -32,5 +35,7 @@ export function availability(ds: Dataset, ui: Pick<UiState, 'facility' | 'level'
   const where = [...byFac].map(([f, ls]) => `${ds.facilities[f].name} ${range(ls)}`).join('; ');
   const filter =
     [ui.facility >= 0 ? ds.facilities[ui.facility].name : '', ui.level > 0 ? `L${ui.level}` : ''].filter(Boolean).join(' ') || 'all facilities';
-  return { missing: here.length === 0, where, filter };
+  const hiddenMaint = ds.all.some((r) => involvesItem(r, ui.item) && isMaintenance(r)) && ds.recipes.length < ds.all.length;
+  const maintOnly = mine.length === 0 && hiddenMaint;
+  return { missing: here.length === 0, where, filter, maintOnly };
 }

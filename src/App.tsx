@@ -12,7 +12,8 @@ import { Tour } from './components/Tour';
 import { IngredientPanel } from './components/IngredientPanel';
 import { decodeHash, encodeHash } from './lib/urlState';
 import { computeDecisions } from './lib/decisions';
-import { buildIndexes, loadDataset } from './lib/dataset';
+import { buildIndexes, loadDataset, scopeDataset } from './lib/dataset';
+import { MaintContext } from './maintContext';
 import type { Dataset, Indexes, UiState } from './types';
 
 const initialUi: UiState = {
@@ -24,6 +25,7 @@ const initialUi: UiState = {
   measure: 'recipes',
   view: 'item',
   showUnused: false,
+  maint: true,
 };
 
 /** Briefly outlines a panel and scrolls to it, so a card in the rail points at its evidence. */
@@ -60,7 +62,7 @@ export function App() {
     if (!ready) return;
     const h = encodeHash(ui);
     if (h !== window.location.hash) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${h}`);
-  }, [ready, ui.facility, ui.level, ui.item]);
+  }, [ready, ui.facility, ui.level, ui.item, ui.maint]);
   /** first visit only, and never on a shared link */
   useEffect(() => {
     if (!ready || window.location.hash.length > 1) return;
@@ -83,9 +85,15 @@ export function App() {
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
+  /** what every panel reads: repair and enhance recipes are left out unless the user includes them */
+  const view = useMemo(() => {
+    if (!data) return null;
+    const ds = scopeDataset(data.ds, ui.maint);
+    return { ds, ix: ui.maint ? data.ix : buildIndexes(ds) };
+  }, [data, ui.maint]);
   const decisions = useMemo(
-    () => (data ? computeDecisions(data.ds, data.ix, { facility: ui.facility, level: ui.level, item: ui.item }) : null),
-    [data, ui.facility, ui.level, ui.item],
+    () => (view ? computeDecisions(view.ds, view.ix, { facility: ui.facility, level: ui.level, item: ui.item }) : null),
+    [view, ui.facility, ui.level, ui.item],
   );
 
   if (error) {
@@ -98,14 +106,15 @@ export function App() {
       </div>
     );
   }
-  if (!data || !decisions) {
+  if (!data || !view || !decisions) {
     return (
       <div className="w">
         <div className="sub">Loading recipes…</div>
       </div>
     );
   }
-  const { ds, ix } = data;
+  const { ds, ix } = view;
+  const hiddenMaint = ds.all.length - ds.recipes.length;
 
   const goDash = (panelId: string) => {
     setPage('dash');
@@ -113,12 +122,17 @@ export function App() {
   };
 
   return (
+    <MaintContext.Provider value={(maint) => patch({ maint })}>
     <div className="app">
       <aside className="side">
         <div>
-          <h1>AKKADIA</h1>
+          <h1>
+            AKKADIA
+            <span style={{ display: 'block', fontSize: 'var(--t-cap)', fontWeight: 400, color: 'var(--muted, #5b6472)', marginTop: 2 }}>— Crafting Growth Explorer</span>
+          </h1>
           <div className="sub">
             {ds.recipes.length.toLocaleString()} recipes · {ds.items.length.toLocaleString()} items · {ix.edges.toLocaleString()} links
+            {hiddenMaint > 0 && <span style={{ display: 'block' }}>+ {hiddenMaint.toLocaleString()} repair/enhance recipes removed</span>}
           </div>
         </div>
         <nav className="pages" aria-label="Pages">
@@ -139,6 +153,7 @@ export function App() {
           onLevel={(level) => patch({ level })}
           onPickItem={(item) => patch({ item })}
           onReset={() => patch({ facility: -1, level: 0, item: null, showUnused: false })}
+          onMaint={(maint) => patch({ maint })}
         />
         <Glossary onTour={() => setTour(true)} />
       </aside>
@@ -211,5 +226,6 @@ export function App() {
         </button>
       )}
     </div>
+    </MaintContext.Provider>
   );
 }

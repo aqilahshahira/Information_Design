@@ -40,7 +40,7 @@ function DepthPanel({ ds, ui, onItem }: Pick<Props, 'ds' | 'ui' | 'onItem'>) {
   return (
     <Panel
       id="pG"
-      title={ui.item !== null ? `How deep is ${ds.items[ui.item].en}?` : 'How deep is the content?'}
+      title={ui.item !== null ? `Crafting depth distribution: ${ds.items[ui.item].en}` : 'Crafting depth distribution'}
       why="Depth = how many crafting steps an item needs, counting from raw materials (1 step = one recipe, such as smelting ore into an ingot). With an item selected, bars count items made in recipes that involve it; otherwise all items. Orange = your item."
     >
       {selDepth !== undefined ? (
@@ -75,7 +75,7 @@ function DepthPanel({ ds, ui, onItem }: Pick<Props, 'ds' | 'ui' | 'onItem'>) {
         {(top >= 2 ? [0, 0.5, 1] : [0, 1]).map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(top * t)} y2={y(top * t)} stroke="var(--line)" strokeWidth={1} />
-            <text x={pad.l - 6} y={y(top * t) + 4} textAnchor="end" style={{ fill: 'var(--sub)', fontSize: 12 }}>
+            <text x={pad.l - 6} y={y(top * t) + 4} textAnchor="end" style={{ fill: 'var(--sub)', fontSize: 'var(--t-cap)' }}>
               {Math.round(top * t)}
             </text>
           </g>
@@ -104,17 +104,17 @@ function DepthPanel({ ds, ui, onItem }: Pick<Props, 'ds' | 'ui' | 'onItem'>) {
               <rect x={x - 3} y={pad.t} width={bw - 4} height={H - pad.t - pad.b + 20} fill="transparent" />
               <rect x={x} y={y(v)} width={bw - 10} height={Math.max(0, H - pad.b - y(v))} rx={3} fill={sel ? 'var(--org-c, #E0602B)' : 'var(--blue)'} stroke={pick === i + 1 ? 'var(--ink)' : 'none'} strokeWidth={2.5} />
               {v > 0 && (
-                <text x={x + (bw - 10) / 2} y={y(v) - 4} textAnchor="middle" style={{ fontSize: 12, fill: 'var(--ink)', fontWeight: sel ? 700 : 400 }}>
+                <text x={x + (bw - 10) / 2} y={y(v) - 4} textAnchor="middle" style={{ fontSize: 'var(--t-cap)', fill: 'var(--ink)', fontWeight: sel ? 700 : 400 }}>
                   {sel ? `${v} · ◀ here` : v}
                 </text>
               )}
-              <text x={x + (bw - 10) / 2} y={H - pad.b + 16} textAnchor="middle" style={{ fontSize: 13 }}>
+              <text x={x + (bw - 10) / 2} y={H - pad.b + 16} textAnchor="middle" style={{ fontSize: 'var(--t-body)' }}>
                 {i + 1}
               </text>
             </g>
           );
         })}
-        <text x={(W + pad.l) / 2} y={H - 4} textAnchor="middle" style={{ fill: 'var(--sub)', fontSize: 12 }}>
+        <text x={(W + pad.l) / 2} y={H - 4} textAnchor="middle" style={{ fill: 'var(--sub)', fontSize: 'var(--t-cap)' }}>
           crafting steps
         </text>
       </svg>
@@ -169,7 +169,7 @@ function UnlockPanel({ ds, ui, onCell }: Props) {
   return (
     <Panel
       id="pH"
-      title={ui.item !== null ? `When does ${ds.items[ui.item].en} unlock?` : 'When does content unlock?'}
+      title={ui.item !== null ? `Level unlock curve: ${ds.items[ui.item].en}` : 'Level unlock curve'}
       why="Share of each facility's recipes available by level. A steep jump means one level gates a lot of content. Click a point to filter."
     >
       <div className="sub">
@@ -180,18 +180,18 @@ function UnlockPanel({ ds, ui, onCell }: Props) {
         {[0, 50, 100].map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth={1} />
-            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" style={{ fill: 'var(--sub)', fontSize: 12 }}>
+            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" style={{ fill: 'var(--sub)', fontSize: 'var(--t-cap)' }}>
               {t}%
             </text>
           </g>
         ))}
         {ui.level > 0 && <line x1={x(ui.level)} x2={x(ui.level)} y1={pad.t} y2={H - pad.b} stroke="var(--ink)" strokeDasharray="4 3" strokeWidth={1} />}
         {[1, 2, 3, 4, 5].map((l) => (
-          <text key={l} x={x(l)} y={H - pad.b + 17} textAnchor="middle" style={{ fontSize: 13 }}>
+          <text key={l} x={x(l)} y={H - pad.b + 17} textAnchor="middle" style={{ fontSize: 'var(--t-body)' }}>
             L{l}
           </text>
         ))}
-        <text x={(W + pad.l) / 2} y={H - 4} textAnchor="middle" style={{ fill: 'var(--sub)', fontSize: 12 }}>
+        <text x={(W + pad.l) / 2} y={H - 4} textAnchor="middle" style={{ fill: 'var(--sub)', fontSize: 'var(--t-cap)' }}>
           level (cumulative %)
         </text>
         {rows.map((r) => {

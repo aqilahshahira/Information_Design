@@ -92,13 +92,13 @@ export function DependencyTreeSvg({ ds, layout, label, selected, filter, onSelec
             <rect width={5} height={nodeH} rx={2} fill={color} />
             {node.item === selected && <rect x={-3} y={-3} width={nodeW + 6} height={nodeH + 6} rx={8} fill="none" stroke="var(--blue)" strokeWidth={1.5} strokeDasharray="4 3" />}
             {item.icon && <image href={item.icon} x={12} y={(nodeH - 26) / 2} width={26} height={26} />}
-            <text x={44} y={16} style={{ stroke: 'none', fontWeight: 700, fontSize: 13 }}>
+            <text x={44} y={16} style={{ stroke: 'none', fontWeight: 700, fontSize: 'var(--t-body)' }}>
               {clip(item.en, 14)}
             </text>
-            <text x={44} y={31} style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 11 }}>
+            <text x={44} y={31} style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 'var(--t-cap)' }}>
               {clip(sub, 19)}
             </text>
-            <text x={nodeW - 8} y={17} textAnchor="end" style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 12 }}>
+            <text x={nodeW - 8} y={17} textAnchor="end" style={{ stroke: 'none', fill: 'var(--sub)', fontSize: 'var(--t-cap)' }}>
               ×{node.qty}
             </text>
           </g>
