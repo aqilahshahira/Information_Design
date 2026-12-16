@@ -33,6 +33,14 @@ export function EquipmentPanels({ ds, ui, onItem, onShowAll }: Props) {
   const [inspect, setInspect] = useState<number | null>(null);
   const [open, setOpen] = useState<Set<number>>(new Set());
   const [showAll, setShowAll] = useState(false);
+  const [uz, setUz] = useState(1);
+  const [upan, setUpan] = useState({ x: 0, y: 0 });
+  const udrag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null);
+  const uclamp = (v: number) => Math.min(4, Math.max(0.5, v));
+  useEffect(() => {
+    setUz(1);
+    setUpan({ x: 0, y: 0 });
+  }, [ui.item, showAll]);
   useEffect(() => {
     setInspect(null);
     setOpen(new Set());
@@ -157,7 +165,36 @@ export function EquipmentPanels({ ds, ui, onItem, onShowAll }: Props) {
                 All {usage.count} equipment
               </button>
             </div>
-            <div className={showAll ? 'tree-scroll tall' : 'tree-fit u'} ref={usageBox} tabIndex={0} aria-label={`Equipment that uses ${name(ui.item)}`}>
+            <div className="zoom" style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, margin: '0 0 4px' }}>
+              <button type="button" aria-label="Zoom out" onClick={() => setUz((v) => uclamp(v / 1.25))}>−</button>
+              <button type="button" aria-label="Reset zoom" onClick={() => { setUz(1); setUpan({ x: 0, y: 0 }); }}>{Math.round(uz * 100)}%</button>
+              <button type="button" aria-label="Zoom in" onClick={() => setUz((v) => uclamp(v * 1.25))}>+</button>
+            </div>
+            <div className={showAll ? 'tree-scroll tall' : 'tree-fit u'} ref={usageBox} tabIndex={0} aria-label={`Equipment that uses ${name(ui.item)}`}
+              style={!showAll ? { cursor: uz !== 1 || upan.x || upan.y ? 'grab' : undefined, touchAction: 'none' } : undefined}
+              onPointerDown={(e) => {
+                if (showAll) return;
+                udrag.current = { x: e.clientX, y: e.clientY, px: upan.x, py: upan.y, moved: false };
+              }}
+              onPointerMove={(e) => {
+                const d = udrag.current;
+                if (showAll || !d || e.buttons !== 1) return;
+                const dx = e.clientX - d.x;
+                const dy = e.clientY - d.y;
+                if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
+                if (d.moved) setUpan({ x: d.px + dx, y: d.py + dy });
+              }}
+              onPointerUp={() => {
+                setTimeout(() => (udrag.current = null), 0);
+              }}
+              onClickCapture={(e) => {
+                if (udrag.current?.moved) {
+                  e.stopPropagation();
+                  e.preventDefault();
+                }
+              }}
+            >
+              <div style={showAll ? { zoom: uz } : { width: '100%', height: '100%', transform: `translate(${upan.x}px, ${upan.y}px) scale(${uz})`, transformOrigin: '0% 50%' }}>
               <UsageTreeSvg
                 ds={ds}
                 layout={usageLayout}
@@ -166,6 +203,7 @@ export function EquipmentPanels({ ds, ui, onItem, onShowAll }: Props) {
                 onInspect={setInspect}
                 onToggle={(item) => setOpen((o) => new Set(o).add(item))}
               />
+              </div>
             </div>
           </>
         ) : (
